@@ -374,3 +374,9 @@
  .mm .mm-checkout-fields>.mm-checkout-panel:first-child .mm-checkout-field-grid{grid-template-columns:minmax(0,1fr)}
  .mm .mm-checkout-page{padding-bottom:16px}
 }
+
+/* Compact header shopping bag with attached quantity badge. */
+.mm .mm-header-icons>.mm-header-cart{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;background:var(--mm-accent-soft);color:var(--mm-accent);border:0;overflow:visible}
+.mm .mm-header-cart-count{position:absolute;top:1px;right:1px;min-width:19px;height:19px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:999px;background:var(--mm-accent);color:#fff;font-size:10px;font-weight:700;line-height:1;box-sizing:border-box;font-variant-numeric:tabular-nums;pointer-events:none}
+.mm .mm-header-icons>.mm-header-cart:hover{background:#dcece3}
+.mm .mm-header-cart:focus-visible{outline-offset:2px}
