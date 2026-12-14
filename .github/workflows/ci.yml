@@ -8,6 +8,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm exec tsc -- --noEmit
       - run: npm test
       - run: npm run build
+      - name: Test storefront and orders with a MongoDB replica set
+        run: |
+          docker run --detach --name macmarket-mongo --publish 27144:27017 mongo:7.0 --replSet electronics-test --bind_ip_all
+          for i in {1..30}; do
+            if docker exec macmarket-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'; then break; fi
+            sleep 1
+          done
+          docker exec macmarket-mongo mongosh --quiet --eval "rs.initiate({_id:'electronics-test',members:[{_id:0,host:'localhost:27017'}]})"
+          export MONGODB_URI='mongodb://localhost:27144/?directConnection=true'
+          export MONGODB_DB='macmarket_ci'
+          export STORE_URL='http://localhost:3219'
+          export ADMIN_PASSWORD='macmarket-ci-only-test-password'
+          export SESSION_SECRET='macmarket-ci-only-test-secret-at-least-32'
+          export MACMARKET_API_TEST_URL="$STORE_URL"
+          npm run db:setup
+          npm start -- --port 3219 > /tmp/macmarket.log 2>&1 &
+          for i in {1..30}; do
+            if curl --silent --fail "$STORE_URL/robots.txt"; then break; fi
+            sleep 1
+          done
+          npm run test:api

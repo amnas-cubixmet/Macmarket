@@ -1,59 +1,95 @@
-import {NextResponse} from 'next/server';
-import {ObjectId} from 'mongodb';
-import {createHash,randomUUID} from 'node:crypto';
-import {db,authorized,token,safeEqual,originOK,throttle} from '../../../lib/server';
-import {product,basket,customer,transitions} from '../../../lib/core.mjs';
-export const runtime='nodejs';export const dynamic='force-dynamic';
-const json=(v,status=200)=>NextResponse.json(v,{status,headers:{'Cache-Control':'no-store'}});
-const id=v=>new ObjectId(String(v));
-const cookie={httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',path:'/',maxAge:28800};
-export async function GET(req){try{
- const mode=req.nextUrl.searchParams.get('mode');if(mode==='admin'&&!authorized(req))return json({error:'Sign in required'},401);
- const {d}=await db();const products=await d.collection('products').find(mode==='admin'?{}:{active:true}).sort({featured:-1,createdAt:-1}).limit(1000).toArray();
- if(mode==='admin'){const orders=await d.collection('orders').find({}).sort({createdAt:-1}).limit(200).toArray();return json({products,orders});}
- return json({products});
- }catch(e){console.error('Store read failed',e.message);return json({error:'Store configuration or database unavailable'},503)}}
-export async function POST(req){
- if(!originOK(req))return json({error:'Invalid origin'},403);
- try{
- const type=req.headers.get('content-type')||'';
- if(type.includes('multipart/form-data')){
- if(!authorized(req))return json({error:'Sign in required'},401);
- const {CLOUDINARY_CLOUD_NAME:cloud,CLOUDINARY_API_KEY:key,CLOUDINARY_API_SECRET:secret}=process.env;
- if(!cloud||!key||!secret)return json({error:'Configure Cloudinary first'},503);
- if(Number(req.headers.get('content-length')||0)>4200000)return json({error:'Image too large'},413);
- const f=(await req.formData()).get('file');if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>4000000)return json({error:'Use JPG, PNG or WebP under 4 MB'},400);
- const timestamp=Math.floor(Date.now()/1000),folder='macmarket/products',public_id=randomUUID();
- const signature=createHash('sha256').update('folder='+folder+'&public_id='+public_id+'&timestamp='+timestamp+secret).digest('hex');
- const data=new FormData();for(const [k,v] of Object.entries({file:f,api_key:key,folder,public_id,timestamp:String(timestamp),signature}))data.append(k,v);
- const response=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(cloud)+'/image/upload',{method:'POST',body:data});const uploaded=await response.json();
- if(!response.ok||!uploaded.secure_url)return json({error:'Image upload failed'},502);
- return json({url:uploaded.secure_url});
- }
- if(Number(req.headers.get('content-length')||0)>100000)return json({error:'Request too large'},413);
- const b=await req.json(),action=b.action;
- if(action==='logout'){const r=json({ok:true});r.cookies.set('macmarket_admin','',{...cookie,maxAge:0});return r;}
- if(action==='login'){
- const {d}=await db();await throttle(d,req,'login',10);
- if(!process.env.ADMIN_PASSWORD||process.env.ADMIN_PASSWORD.length<12||!safeEqual(b.password,process.env.ADMIN_PASSWORD))return json({error:'Invalid credentials'},401);
- const r=json({ok:true});r.cookies.set('macmarket_admin',token(),cookie);return r;
- }
- if(action==='order'){
- const items=basket(b.items),c=customer(b.customer||{}),{client,d}=await db();await throttle(d,req,'order',15);
- const session=client.startSession(),orderId=new ObjectId();
- try{await session.withTransaction(async()=>{
- const lines=[];let totalMinor=0;
- for(const line of items){const p=await d.collection('products').findOneAndUpdate({_id:id(line.id),active:true,stock:{$gte:line.qty}},{$inc:{stock:-line.qty}},{session,returnDocument:'before'});if(!p)throw Error('An item is unavailable or out of stock');lines.push({id:line.id,name:p.name,qty:line.qty,priceMinor:p.priceMinor});totalMinor+=p.priceMinor*line.qty;}
- await d.collection('orders').insertOne({_id:orderId,customer:c,items:lines,totalMinor,status:'Pending',payment:'Cash on delivery',createdAt:new Date()},{session});
- });}finally{await session.endSession()}return json({id:String(orderId)},201);
- }
- if(!authorized(req))return json({error:'Sign in required'},401);
- const {client,d}=await db();
- if(action==='saveProduct'){const p=product(b.product||{});if(b.id){const r=await d.collection('products').updateOne({_id:id(b.id)},{$set:{...p,updatedAt:new Date()}});if(!r.matchedCount)return json({error:'Product not found'},404);}else await d.collection('products').insertOne({...p,createdAt:new Date()});return json({ok:true});}
- if(action==='archive'){await d.collection('products').updateOne({_id:id(b.id)},{$set:{active:false}});return json({ok:true});}
- if(action==='status'){
- const session=client.startSession();try{await session.withTransaction(async()=>{const order=await d.collection('orders').findOne({_id:id(b.id)},{session});if(!order||!transitions[order.status]?.includes(b.status))throw Error('Invalid order status transition');await d.collection('orders').updateOne({_id:order._id,status:order.status},{$set:{status:b.status,updatedAt:new Date()}},{session});if(b.status==='Cancelled')for(const i of order.items)await d.collection('products').updateOne({_id:id(i.id)},{$inc:{stock:i.qty}},{session});});}finally{await session.endSession()}return json({ok:true});
- }
- return json({error:'Unknown action'},400);
- }catch(e){console.error('Store action failed',e.message);const allowed=['Invalid','Enter a valid','Quantity limit','An item','Too many'];const safe=allowed.some(x=>e.message.startsWith(x));return json({error:safe?e.message:'Unable to complete request. Check configuration and try again.'},safe?400:503)}
+import { NextResponse } from 'next/server';
+import { db, authorized, token, passwordHash, verifyPassword, originOK, throttle } from '../../../lib/server';
+import { StoreError } from '../../../lib/core.mjs';
+import { adminData, saveProduct, saveSettings, saveTaxonomy, saveCoupon } from '../../../lib/admin-store';
+import { publicProducts, publicByIds, objectId } from '../../../lib/catalog';
+import { orderQuote, placeOrder, updateOrder } from '../../../lib/orders';
+import { uploadMedia, removeMedia } from '../../../lib/media';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+const json = (value, status = 200) => NextResponse.json(value, { status, headers: { 'Cache-Control': 'private, no-store' } });
+const cookie = { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 28800 };
+const errorResponse = (error) => {
+  if (error instanceof StoreError) return json({ error: error.message }, error.status);
+  if (error instanceof SyntaxError) return json({ error: 'Invalid request.' }, 400);
+  if (error.code === 11000) return json({ error: 'This unique record already exists.' }, 409);
+  console.error('Macmarket request failed', error.name, error.code || '');
+  return json({ error: 'Store service unavailable. Try again shortly.' }, 503);
+};
+export async function GET(req) {
+  try {
+    const search = req.nextUrl.searchParams;
+    const mode = search.get('mode');
+    if (mode === 'admin' && !authorized(req)) return json({ error: 'Sign in required.' }, 401);
+    const { d } = await db();
+    if (mode === 'admin') return json(await adminData(d, search));
+    if (mode === 'bag') return json({ products: await publicByIds(d, (search.get('ids') || '').split(',')) });
+    return json(await publicProducts(d, Object.fromEntries(search)));
+  } catch (error) { return errorResponse(error); }
+}
+async function login(d, input) {
+  if (typeof input.password !== 'string' || input.password.length > 200) return json({ error: 'Invalid credentials.' }, 401);
+  const accounts = d.collection('administrators');
+  let admin = await accounts.findOne({ _id: 'owner' });
+  const bootstrap = process.env.ADMIN_PASSWORD;
+  if (!admin && bootstrap && bootstrap.length >= 12) {
+    const hash = await passwordHash(bootstrap);
+    await accounts.updateOne({ _id: 'owner' }, { $setOnInsert: { hash, createdAt: new Date() } }, { upsert: true });
+    admin = await accounts.findOne({ _id: 'owner' });
+  }
+  if (!await verifyPassword(input.password, admin?.hash)) return json({ error: 'Invalid credentials.' }, 401);
+  const result = json({ ok: true });
+  result.cookies.set('macmarket_admin', token(), cookie);
+  return result;
+}
+export async function POST(req) {
+  if (!originOK(req)) return json({ error: 'Invalid request origin.' }, 403);
+  try {
+    if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
+      if (!authorized(req)) return json({ error: 'Sign in required.' }, 401);
+      const { d } = await db();
+      await throttle(d, req, 'media', 45);
+      return json(await uploadMedia(d, req), 201);
+    }
+    if (Number(req.headers.get('content-length')) > 100000) return json({ error: 'Request too large.' }, 413);
+    const raw = await req.text();
+    if (raw.length > 100000) return json({ error: 'Request too large.' }, 413);
+    const input = JSON.parse(raw);
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return json({ error: 'Invalid request.' }, 400);
+    const { action } = input;
+    if (action === 'logout') {
+      const result = json({ ok: true });
+      result.cookies.set('macmarket_admin', '', { ...cookie, maxAge: 0 });
+      return result;
+    }
+    if (!['login', 'quote', 'order'].includes(action) && !authorized(req)) return json({ error: 'Sign in required.' }, 401);
+    const { client, d } = await db();
+    if (action === 'login') {
+      await throttle(d, req, 'login', 10);
+      return login(d, input);
+    }
+    if (action === 'quote') {
+      await throttle(d, req, 'quote', 80);
+      const { subtotal, discount, delivery, estimate, tax, totalMinor, currency } = await orderQuote(d, input);
+      return json({ subtotal, discount, delivery, estimate, tax, totalMinor, currency });
+    }
+    if (action === 'order') {
+      await throttle(d, req, 'order', 25);
+      return json({ id: await placeOrder(client, d, input) }, 201);
+    }
+    await throttle(d, req, 'admin', 120);
+    if (action === 'saveProduct') await saveProduct(client, d, input);
+    else if (action === 'archive') {
+      const id = objectId(input.id);
+      await d.collection('products').updateOne({ _id: id }, { $set: { archived: true, active: false, updatedAt: new Date() } });
+      await d.collection('auditLogs').insertOne({ action: 'product.archive', target: id, createdAt: new Date() });
+    } else if (action === 'status') await updateOrder(client, d, input);
+    else if (action === 'saveSettings') await saveSettings(client, d, input);
+    else if (action === 'saveTaxonomy') await saveTaxonomy(d, input);
+    else if (action === 'saveCoupon') await saveCoupon(d, input);
+    else if (action === 'removeMedia') await removeMedia(client, d, input.id);
+    else return json({ error: 'Unknown action.' }, 400);
+    return json({ ok: true });
+  } catch (error) { return errorResponse(error); }
 }

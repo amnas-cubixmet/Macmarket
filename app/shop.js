@@ -1,14 +1,96 @@
-'use client';
-import {useEffect,useState} from 'react';
-const currency=process.env.NEXT_PUBLIC_STORE_CURRENCY||'INR';
-const money=n=>new Intl.NumberFormat('en',{style:'currency',currency}).format(n/100);
-export default function Shop(){
- const [products,setProducts]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[query,setQuery]=useState(''),[category,setCategory]=useState('All'),[sort,setSort]=useState('featured'),[selected,setSelected]=useState(null),[image,setImage]=useState(0),[cart,setCart]=useState({}),[open,setOpen]=useState(false),[customer,setCustomer]=useState({name:'',phone:'',address:''}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(false);
- useEffect(()=>{try{setCart(JSON.parse(localStorage.getItem('macmarket-cart')||'{}'))}catch{}setReady(true);fetch('/api/store').then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);setProducts(j.products)}).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[]);
- useEffect(()=>{if(ready)localStorage.setItem('macmarket-cart',JSON.stringify(cart))},[cart,ready]);
- const categories=['All',...new Set(products.map(p=>p.category))],filtered=products.filter(p=>(category==='All'||p.category===category)&&(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='low'?a.priceMinor-b.priceMinor:sort==='high'?b.priceMinor-a.priceMinor:0);
- const lines=products.filter(p=>cart[p._id]>0),count=lines.reduce((n,p)=>n+cart[p._id],0),total=lines.reduce((n,p)=>n+cart[p._id]*p.priceMinor,0);
- function qty(p,delta){setCart(c=>({...c,[p._id]:Math.max(0,Math.min(p.stock,20,(c[p._id]||0)+delta))}));}
- async function checkout(e){e.preventDefault();setBusy(true);setMessage('');try{const r=await fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'order',items:lines.map(p=>({id:p._id,qty:cart[p._id]})),customer})});const j=await r.json();if(!r.ok)throw Error(j.error);setCart({});setMessage('Order received! Reference: '+j.id);setProducts(await fetch('/api/store').then(r=>r.json()).then(j=>j.products||products));}catch(e){setMessage(e.message)}finally{setBusy(false)}}
- return <><div className="announcement">MACMARKET / THE CURATED STORE</div><header className="nav"><a className="brand" href="/">mac<span>market.</span></a><nav><a href="#collections">Shop</a><a href="#collections">Collections</a></nav><button className="outline" onClick={()=>{setOpen(true);setMessage('')}}>Bag ({count})</button></header><main><section className="hero"><div><small>DISCOVER · EXPLORE · SHOP</small><h1>Good finds.<br/>Better everyday.</h1><p>A curated shopping experience, designed around you.</p><a className="primary" href="#collections">Explore collection ↗</a></div><div className="hero-art" aria-hidden="true"><div className="orbit"/><div className="hero-object"><span>m.</span></div><div className="hero-caption">THE MACMARKET EDIT <b>01 / 01</b></div></div></section><section className="trust"><span>01 / Curated collections</span><span>02 / Simple shopping</span><span>03 / Easy ordering</span></section><section id="collections" className="collection"><div className="section-head"><div><small>FIND YOUR NEXT FAVOURITE</small><h2>Explore our collection.</h2></div><select aria-label="Sort products" value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div><div className="filters"><input placeholder="Search products..." aria-label="Search products" value={query} onChange={e=>setQuery(e.target.value)}/><div className="chips">{categories.map(c=><button key={c} className={c===category?'chosen':''} onClick={()=>setCategory(c)}>{c}</button>)}</div></div>{loading?<p>Loading collection…</p>:error?<p role="alert">{error}</p>:filtered.length===0?<div className="empty">No products to display yet.</div>:<div className="products">{filtered.map(p=><article className="product" key={p._id}><button className="photo" onClick={()=>{setSelected(p);setImage(0)}}>{p.images?.[0]?<img loading="lazy" src={p.images[0]} alt={p.name}/>:<span>m.</span>}</button><small>{p.category}</small><button className="product-name" onClick={()=>{setSelected(p);setImage(0)}}>{p.name}</button><div className="spread"><b>{money(p.priceMinor)}</b><button className="add" disabled={!p.stock} onClick={()=>qty(p,1)}>{p.stock?'Add +':'Sold out'}</button></div></article>)}</div>}</section></main><footer><a className="brand" href="/">mac<span>market.</span></a><span>© {new Date().getFullYear()} Macmarket</span><a href="/admin">Store management</a></footer>{selected&&<div className="overlay" onClick={()=>setSelected(null)}><section className="dialog detail" role="dialog" aria-label="Product details" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setSelected(null)}>Close ×</button><div className="photo">{selected.images?.[image]?<img src={selected.images[image]} alt={selected.name}/>:<span>m.</span>}</div><div className="chips">{selected.images?.map((src,i)=><button key={src+i} onClick={()=>setImage(i)}>Image {i+1}</button>)}</div><small>{selected.category}</small><h2>{selected.name}</h2><b>{money(selected.priceMinor)}</b><p>{selected.description}</p><button className="primary" disabled={!selected.stock} onClick={()=>{qty(selected,1);setSelected(null);setOpen(true)}}>{selected.stock?'Add to bag':'Sold out'}</button></section></div>}{open&&<div className="overlay" onClick={()=>setOpen(false)}><section className="dialog" role="dialog" aria-label="Shopping bag" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setOpen(false)}>Close ×</button><h2>Your bag.</h2>{lines.map(p=><div className="cartline" key={p._id}><div><b>{p.name}</b><p>{money(p.priceMinor*cart[p._id])}</p></div><button onClick={()=>qty(p,-1)}>−</button><span>{cart[p._id]}</span><button onClick={()=>qty(p,1)}>+</button></div>)}{lines.length>0?<><h3>Total {money(total)}</h3><form onSubmit={checkout}><label>Name<input required value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/></label><label>Phone<input required type="tel" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})}/></label><label>Delivery address<textarea required value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/></label><p>Cash on delivery. Order subject to store confirmation.</p><button className="primary" disabled={busy}>{busy?'Submitting…':'Place order'}</button></form></>:<p>Your bag is empty.</p>}{message&&<p role="status">{message}</p>}</section></div>}</>
+import Link from 'next/link';
+import { ArrowRight, Search } from 'lucide-react';
+import { CardActions } from './store-client';
+import { imageUrl, money } from '../lib/display';
+import { slugify } from '../lib/core.mjs';
+
+export function ProductGrid({ products, currency }) {
+  return <div className="products">{products.map((product) => {
+    const price = product.variants?.length ? Math.min(...product.variants.map((variant) => variant.priceMinor)) : product.priceMinor;
+    const discount = !product.variants?.length && product.originalPriceMinor > price
+      ? Math.floor((product.originalPriceMinor - price) * 100 / product.originalPriceMinor) : 0;
+    return <article className="product" key={product._id}>
+      <Link className="product-photo" href={'/products/' + product.slug}>
+        {product.images?.[0] ? <img src={imageUrl(product.images[0], 480)} loading="lazy" alt={product.name}
+          srcSet={imageUrl(product.images[0], 300) + ' 300w, ' + imageUrl(product.images[0], 480) + ' 480w, ' + imageUrl(product.images[0], 640) + ' 640w'}
+          sizes="(max-width: 600px) 46vw, (max-width: 900px) 30vw, 280px" /> : <span>Image unavailable</span>}
+        {discount > 0 && <b className="discount">−{discount}%</b>}
+      </Link>
+      <div className="product-meta"><small>{product.brand || product.category}</small>
+        <h3><Link href={'/products/' + product.slug}>{product.name}</Link></h3>
+        <p>{product.variants?.length > 1 && 'From '}<strong>{money(price, currency)}</strong>
+          {discount > 0 && <del>{money(product.originalPriceMinor, currency)}</del>}</p>
+        <CardActions product={product} />
+      </div>
+    </article>;
+  })}</div>;
+}
+
+export function Catalog({ data, facets, query, currency, available, title = 'Browse the store' }) {
+  const params = (page) => {
+    const values = new URLSearchParams(Object.entries(query).filter(([, value]) => typeof value === 'string' && value));
+    values.set('page', String(page));
+    return '/?' + values.toString() + '#collections';
+  };
+  return <section id="collections" className="collection">
+    <div className="section-head"><h2>{title}</h2><span>{available && new Intl.NumberFormat('en').format(data.total) + ' products'}</span></div>
+    <form className="filters" method="GET" action="/#collections" id="search" role="search">
+      <label className="search-field">Search products<div><Search size={19} /><input name="q" placeholder="Product, brand or keyword" maxLength={80} defaultValue={query.q || ''} /></div></label>
+      <label>Category<select name="category" defaultValue={query.category || ''}><option value="">All categories</option>{facets.categories.map((name) => <option key={name}>{name}</option>)}</select></label>
+      <label>Sort by<select name="sort" defaultValue={query.sort || 'featured'}>
+        <option value="featured">Featured</option><option value="newest">Newest</option><option value="low">Price low to high</option>
+        <option value="high">Price high to low</option><option value="best">Best selling</option>
+      </select></label>
+      <details className="advanced-filters" open={Boolean(query.min || query.max || query.brand || query.subcategory || query.variant || query.available || query.offer)}>
+        <summary>More filters</summary><div className="formgrid">
+          <label>Minimum price<input name="min" type="number" min="0" step="0.01" defaultValue={query.min || ''} /></label>
+          <label>Maximum price<input name="max" type="number" min="0" step="0.01" defaultValue={query.max || ''} /></label>
+          <label>Brand<select name="brand" defaultValue={query.brand || ''}><option value="">All brands</option>{facets.brands.map((name) => <option key={name}>{name}</option>)}</select></label>
+          <label>Subcategory<select name="subcategory" defaultValue={query.subcategory || ''}><option value="">All subcategories</option>{facets.subcategories.map((name) => <option key={name}>{name}</option>)}</select></label>
+          <label>Option<input name="variant" maxLength={80} defaultValue={query.variant || ''} /></label>
+          <label className="check"><input type="checkbox" name="available" value="1" defaultChecked={query.available === '1'} /> In stock</label>
+          <label className="check"><input type="checkbox" name="offer" value="1" defaultChecked={query.offer === '1'} /> On offer</label>
+        </div>
+      </details>
+      <button className="primary" type="submit">Find products</button>
+      {Object.values(query).some(Boolean) && <Link className="clear-filters" href="/#collections">Clear filters</Link>}
+    </form>
+    {!available ? <div className="empty" role="status">The catalogue is temporarily unavailable.</div>
+      : data.products.length ? <ProductGrid products={data.products} currency={currency} />
+        : <div className="empty">{data.total ? 'This page has no products.' : 'No products match your search.'}</div>}
+    {data.pages > 1 && <nav className="pagination" aria-label="Product pages">
+      {data.page > 1 && <Link href={params(data.page - 1)}>Previous</Link>}
+      <span>Page {data.page} of {data.pages}</span>
+      {data.page < data.pages && <Link href={params(data.page + 1)}>Next</Link>}
+    </nav>}
+  </section>;
+}
+
+export default function Shop({ config, data, facets, collections, query, available }) {
+  return <main className="shell storefront">
+    <section className="hero">
+      <div className="hero-copy"><h1>{config.headline}</h1>
+        {config.intro && <p>{config.intro}</p>}
+        {config.heroButton && config.heroLink && <a className="primary" href={config.heroLink}>{config.heroButton}<ArrowRight size={18} /></a>}
+      </div>
+      <picture className="hero-art">
+        {config.mobileHeroImage && <source media="(max-width: 600px)" srcSet={imageUrl(config.mobileHeroImage, 850)} />}
+        <img src={config.heroImage ? imageUrl(config.heroImage, 1450) : '/macmarket-hero.webp'} alt="" fetchPriority="high" />
+      </picture>
+    </section>
+    {config.sections.filter((section) => section.enabled).map(({ kind, title }) => {
+      if (kind === 'categories') return <section key={kind} id="categories" className="collection">
+        <div className="section-head"><h2>{title}</h2></div>
+        {facets.categories.length ? <div className="category-links">{facets.categories.map((category) =>
+          <Link key={category} href={'/categories/' + encodeURIComponent(slugify(category) || category)}>
+            {category}<ArrowRight size={16} /></Link>)}</div> : <p className="subtle">Categories appear when products are published.</p>}
+      </section>;
+      if (kind === 'catalogue') return <Catalog key={kind} data={data} facets={facets} query={query}
+        currency={config.currency} available={available} title={title} />;
+      const items = collections[kind];
+      if (!items?.length) return null;
+      return <section key={kind} className="collection"><div className="section-head"><h2>{title}</h2></div>
+        <ProductGrid products={items} currency={config.currency} /></section>;
+    })}
+  </main>;
 }
