@@ -22,7 +22,20 @@ for(const engine of [chromium,webkit]){
    await panel.waitFor({state:'hidden'});
    await input.click();
    await input.fill('headphones');
-   await Promise.all([page.waitForURL('**/products/studio-wireless-headphones'),panel.getByRole('link',{name:/Studio wireless headphones/}).click()]);
+   const result=panel.getByRole('link',{name:/Studio wireless headphones/});
+   assert.equal(await result.getAttribute('href'),'/products/studio-wireless-headphones');
+   // iOS may blur the input with a null relatedTarget before dispatching a tap.
+   await input.evaluate(e=>e.blur());
+   await panel.waitFor({state:'visible'});
+   await Promise.all([page.waitForURL('**/products/studio-wireless-headphones'),width<=760?result.tap():result.click()]);
+   await page.getByRole('heading',{name:'Studio wireless headphones',exact:true,level:1}).waitFor();
+   await panel.waitFor({state:'hidden'});
+   await page.goto('http://localhost:3000/');
+   await input.click();
+   await input.fill('keyboard');
+   const keyboard=panel.getByRole('link',{name:/Mechanical keyboard/});
+   await Promise.all([page.waitForURL('**/products/mechanical-keyboard'),width<=760?keyboard.tap():keyboard.click()]);
+   await page.getByRole('heading',{name:'Mechanical keyboard',exact:true,level:1}).waitFor();
    await page.goto('http://localhost:3000/');
    await input.click();
    await input.fill('watch');
