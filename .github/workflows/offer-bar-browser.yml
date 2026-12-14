@@ -10,6 +10,8 @@ on:
       - 'components/demo/Layout.jsx'
       - 'components/demo/Home.jsx'
       - 'tests/home-hero.browser.mjs'
+      - 'tests/category-slider.browser.mjs'
+      - 'app/categories/page.js'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
 permissions:
@@ -37,3 +39,4 @@ jobs:
           node tests/offer-bar.browser.mjs
           node tests/cart-drawer.browser.mjs
           node tests/home-hero.browser.mjs
+          node tests/category-slider.browser.mjs

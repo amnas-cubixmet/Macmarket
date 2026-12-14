@@ -91,3 +91,26 @@
   .mm .mm-hero-description{font-size:.72rem}
   .mm .mm-hero .mm-button{font-size:.73rem;padding-inline:8px}
 }
+
+/* Lightweight category navigation: icon and title only, native touch slider. */
+.mm .mm-category-slider{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;min-width:0;max-width:100%;padding:3px 2px 6px}
+.mm .mm-category-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:112px;padding:12px 6px 8px;border-radius:10px;text-align:center;color:var(--mm-ink);text-decoration:none}
+.mm .mm-category-icon{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#edf4ef;color:var(--mm-accent);flex:none}
+.mm-category-tile:nth-child(2) .mm-category-icon{background:#edf0f8;color:#455c88}
+.mm-category-tile:nth-child(3) .mm-category-icon{background:#f8eee5;color:#915c3e}
+.mm-category-tile:nth-child(4) .mm-category-icon{background:#f2efe5;color:#75613d}
+.mm-category-tile:nth-child(5) .mm-category-icon{background:#e9f2f3;color:#346e76}
+.mm-category-tile:nth-child(6) .mm-category-icon{background:#f3eef7;color:#78558e}
+.mm .mm-category-title{font-size:.85rem;font-weight:700;line-height:1.25;max-width:14ch;overflow-wrap:break-word}
+.mm .mm-category-tile:hover .mm-category-icon{box-shadow:inset 0 0 0 1px currentColor}
+.mm .mm-category-directory{margin-top:16px}
+@media(max-width:760px){
+  .mm .mm-home-categories:not(.mm-category-directory) .mm-category-slider{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88px;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:4px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+  .mm .mm-category-slider::-webkit-scrollbar{display:none;width:0;height:0}
+  .mm .mm-category-tile{min-height:94px;gap:7px;padding:6px 2px;scroll-snap-align:start}
+  .mm .mm-category-icon{width:62px;height:62px}
+  .mm .mm-category-icon svg{width:26px;height:26px}
+  .mm .mm-category-title{font-size:.71rem;max-width:12ch}
+  .mm .mm-category-directory .mm-category-slider{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+}
+@media(max-width:350px){.mm .mm-home-categories:not(.mm-category-directory) .mm-category-slider{grid-auto-columns:80px;gap:6px}.mm .mm-category-icon{width:56px;height:56px}.mm .mm-category-title{font-size:.68rem}}
