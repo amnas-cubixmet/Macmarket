@@ -114,3 +114,7 @@
   .mm .mm-category-directory .mm-category-slider{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
 }
 @media(max-width:350px){.mm .mm-home-categories:not(.mm-category-directory) .mm-category-slider{grid-auto-columns:80px;gap:6px}.mm .mm-category-icon{width:56px;height:56px}.mm .mm-category-title{font-size:.68rem}}
+
+/* Clean homepage navigation: suppress underline in every interaction state. */
+.mm .mm-category-tile:is(:link,:visited,:hover,:active,:focus),.mm .mm-home-categories .mm-section-head>a:is(:link,:visited,:hover,:active,:focus),.mm .mm-hero .mm-button:is(:link,:visited,:hover,:active,:focus),.mm .mm-section-head>a:is(:link,:visited,:hover,:active,:focus){text-decoration:none}
+.mm .mm-category-tile .mm-category-title{text-decoration:none}
