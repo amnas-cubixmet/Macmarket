@@ -11,6 +11,7 @@ on:
       - 'components/demo/Home.jsx'
       - 'tests/home-hero.browser.mjs'
       - 'tests/category-slider.browser.mjs'
+      - 'tests/responsive-theme.browser.mjs'
       - 'app/categories/page.js'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
@@ -40,3 +41,4 @@ jobs:
           node tests/cart-drawer.browser.mjs
           node tests/home-hero.browser.mjs
           node tests/category-slider.browser.mjs
+          node tests/responsive-theme.browser.mjs

@@ -19,7 +19,7 @@ for(const engine of [chromium,webkit]){
      await page.waitForTimeout(250);
      assert.ok(await slider.evaluate(e=>e.scrollLeft>0));
    }
-   await slider.getByRole('link',{name:'Personal Accessories',exact:true}).click();
+   await Promise.all([page.waitForURL('**/categories/personal-accessories'),slider.getByRole('link',{name:'Personal Accessories',exact:true}).click()]);
    assert.ok(page.url().endsWith('/categories/personal-accessories'));
    await page.goto('http://localhost:3000/categories');
    assert.equal(await page.locator('.mm-category-directory .mm-category-tile').count(),6);
