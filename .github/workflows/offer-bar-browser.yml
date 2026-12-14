@@ -18,6 +18,8 @@ on:
       - 'tests/product-cards.browser.mjs'
       - 'tests/catalogue.browser.mjs'
       - 'tests/cart-toast.browser.mjs'
+      - 'tests/checkout.browser.mjs'
+      - 'components/demo/Shopping.jsx'
       - 'components/demo/StoreProvider.jsx'
       - 'components/demo/Products.jsx'
       - 'app/categories/page.js'
@@ -45,6 +47,7 @@ jobs:
             if curl --fail --silent http://localhost:3000/ > /dev/null; then break; fi
             sleep 1
           done
+          node tests/checkout.browser.mjs
           node tests/offer-bar.browser.mjs
           node tests/cart-drawer.browser.mjs
           node tests/home-hero.browser.mjs
