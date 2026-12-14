@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {useEffect,useRef} from 'react';
 import {Search,Heart,ShoppingBag,User,House,LayoutGrid,X} from 'lucide-react';
 import {categories,money} from '../../data/demo-products.mjs';
@@ -9,7 +10,16 @@ import {ProductPhoto} from './Products';
 import {SearchBar} from './SearchBar';
 export function Header(){const {count,wishlist,setDrawer}=useDemo();return <><OfferAnnouncement/><header className="mm-header"><div className="mm-wrap mm-header-main"><Link className="mm-brand" href="/">MACMARKET</Link><SearchBar/><div className="mm-header-icons"><Link aria-label="Account" href="/account"><User size={21}/></Link><Link aria-label={'Wishlist, '+wishlist.length+' items'} href="/wishlist"><Heart size={21}/><small>{wishlist.length}</small></Link><button className="mm-icon" aria-label={'Open shopping bag, '+count+' items'} onClick={()=>setDrawer(true)}><ShoppingBag size={21}/><small>{count}</small></button></div></div><nav className="mm-wrap mm-links" aria-label="Store categories"><Link href="/products">Shop all</Link>{categories.map(c=><Link key={c.slug} href={'/categories/'+c.slug}>{c.name}</Link>)}</nav></header></>}
 export function Footer(){return <footer className="mm-footer"><div className="mm-wrap mm-footer-grid"><div><Link className="mm-brand" href="/">MACMARKET</Link><p>A considered collection of everyday essentials. This is a frontend demonstration only.</p></div><div><strong>Explore</strong><Link href="/products">Shop all</Link><Link href="/categories">Categories</Link><Link href="/wishlist">Wishlist</Link></div><div><strong>Information</strong><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/account">Demo account</Link></div></div></footer>}
-export function MobileNav(){const {count,wishlist}=useDemo();return <nav className="mm-bottom" aria-label="Mobile navigation">{[[House,'Home','/'],[LayoutGrid,'Categories','/categories'],[Search,'Search','/search'],[Heart,'Wishlist ('+wishlist.length+')','/wishlist'],[ShoppingBag,'Cart ('+count+')','/cart']].map(([Icon,label,href])=><Link key={href} href={href}><Icon size={20}/><span>{label}</span></Link>)}</nav>}
+export function MobileNav(){
+  const {count,wishlist}=useDemo();
+  const pathname=usePathname();
+  const links=[[House,'Home','/'],[LayoutGrid,'Categories','/categories'],[Search,'Search','/search'],[Heart,'Wishlist ('+wishlist.length+')','/wishlist'],[ShoppingBag,'Cart ('+count+')','/cart']];
+  return <nav className="mm-bottom" aria-label="Mobile navigation">{links.map(([Icon,label,href])=>{
+    const exact=pathname===href;
+    const active=exact||(href!=='/'&&pathname?.startsWith(href+'/'))||(href==='/cart'&&['/checkout','/order-success'].includes(pathname));
+    return <Link key={href} href={href} className={active?'mm-nav-active':undefined} aria-current={active?(exact?'page':'location'):undefined}><span className="mm-bottom-icon"><Icon size={20} strokeWidth={active?2.4:1.8}/></span><span className="mm-bottom-label">{label}</span></Link>;
+  })}</nav>;
+}
 export function CartDrawer(){
   const {drawer,setDrawer,lines,totals,count,change,remove}=useDemo();
   const ref=useRef(null),heading=useRef(null);

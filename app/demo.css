@@ -214,3 +214,13 @@
 .mm .mm-search-result-copy{font-size:.83rem}
 .mm .mm-search-all{min-height:44px}
 }
+
+/* Route-aware mobile navigation: active state follows navigation and browser history. */
+@media(max-width:760px){
+.mm .mm-bottom a{color:var(--mm-ink);gap:3px;text-decoration:none;-webkit-tap-highlight-color:transparent;min-width:0}
+.mm .mm-bottom-icon{display:grid;place-items:center;width:40px;height:28px;border-radius:16px;color:inherit}
+.mm .mm-bottom a.mm-nav-active{color:var(--mm-accent);font-weight:700}
+.mm .mm-bottom a.mm-nav-active .mm-bottom-icon{background:var(--mm-accent-soft,#edf4ef)}
+.mm .mm-bottom a:focus-visible{outline-offset:-3px}
+.mm .mm-bottom-label{line-height:1.2}
+}
