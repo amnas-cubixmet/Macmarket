@@ -1,0 +1,45 @@
+name: Import licensed demo product photography
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/demo-photo-sources.json'
+      - 'scripts/import-demo-photos.py'
+      - '.github/workflows/import-demo-photos.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: demo-photo-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - run: python scripts/import-demo-photos.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/demo.test.mjs
+      - run: npm run build
+      - name: Commit verified local assets
+        run: |
+          git add public/images/products data/demo-products.mjs
+          if git diff --cached --quiet; then
+            echo "No new images downloaded"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add licensed local demo product photography"
+          git push origin HEAD:main
