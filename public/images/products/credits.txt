@@ -10,3 +10,12 @@ gaming-headset
 
 mechanical-keyboard
 | `keychron-q1-max` | [File:Keychron-q6-whacky-ozzy (52978547316).jpg](https://commons.wikimedia.org/wiki/File:Keychron-q6-whacky-ozzy_(52978547316).jpg) | Chris Heil | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | product line | Shows the Keychron Q6 (same Q-series aluminium line), with custom keycaps |
+
+phone-case
+File:Phone case.jpg | Author: Mbouendi Malika | CC0 | http://creativecommons.org/publicdomain/zero/1.0/deed.en | https://commons.wikimedia.org/wiki/File:Phone_case.jpg | Resized, converted to WebP, padded on white; representative photo.
+
+city-handbag
+File:Handbag image.jpg | Author: Gracy Sambath | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0 | https://commons.wikimedia.org/wiki/File:Handbag_image.jpg | Resized, converted to WebP, padded on white; representative photo.
+
+desk-lamp
+File:White desk light.jpg | Author: Thidapa | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0 | https://commons.wikimedia.org/wiki/File:White_desk_light.jpg | Resized, converted to WebP, padded on white; representative photo.
