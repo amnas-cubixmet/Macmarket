@@ -14,8 +14,8 @@
 .mm-announcement-group{display:flex;flex:0 0 auto;align-items:center;justify-content:space-around;min-width:var(--mm-ticker-min);gap:56px;padding-right:56px;white-space:nowrap}
 .mm-announcement-group span{display:inline-flex;flex:none;align-items:center;gap:12px;min-height:36px}
 .mm-announcement-group span::before{content:"•";color:#9ad6bd}
-.mm-announcement{position:relative}.mm-announcement-toggle{position:absolute;width:1px;height:1px;min-height:0!important;padding:0;border:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}.mm-announcement-toggle:focus-visible{right:4px;top:2px;z-index:2;width:auto;height:auto;min-height:32px!important;padding:4px 10px;clip:auto;clip-path:none;background:#121212;color:white;border:1px solid white}
-.mm-announcement-track.mm-announcement-paused,.mm-announcement-window:focus-visible .mm-announcement-track{-webkit-animation-play-state:paused;animation-play-state:paused}
+.mm-announcement{position:relative}
+.mm-announcement-window:focus-visible .mm-announcement-track{-webkit-animation-play-state:paused;animation-play-state:paused}
 .mm-announcement-track.mm-announcement-static{animation:none;-webkit-animation:none}
 @keyframes mm-offer-ticker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @-webkit-keyframes mm-offer-ticker{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(-50%,0,0)}}
@@ -24,12 +24,8 @@
 .mm-announcement-track{animation:none!important;-webkit-animation:none!important;transform:none}
 .mm-announcement-copy{display:none}
 .mm-announcement-window{overflow-x:auto}
-.mm-announcement-opt-in .mm-announcement-window{overflow:hidden}
-.mm-announcement-opt-in .mm-announcement-copy{display:flex}
-.mm-announcement-opt-in .mm-announcement-track:not(.mm-announcement-static){-webkit-animation:mm-offer-ticker var(--mm-ticker-duration) linear infinite!important;animation:mm-offer-ticker var(--mm-ticker-duration) linear infinite!important}
-.mm-announcement-opt-in .mm-announcement-track.mm-announcement-paused,.mm-announcement-opt-in .mm-announcement-window:focus-visible .mm-announcement-track{animation-play-state:paused!important;-webkit-animation-play-state:paused!important}
 }
 
-/* Full-width offer rail; no visible pause/play icon. Keyboard users retain a focus-only text control. */
+/* Full-width automatic offer rail, without buttons. */
 @media(hover:hover){.mm-announcement-window:hover .mm-announcement-track{animation-play-state:paused;-webkit-animation-play-state:paused}}
 .mm-announcement-window:active .mm-announcement-track{animation-play-state:paused;-webkit-animation-play-state:paused}
