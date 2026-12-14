@@ -15,6 +15,8 @@ on:
       - 'components/demo/SearchBar.jsx'
       - 'tests/live-search.browser.mjs'
       - 'tests/mobile-nav.browser.mjs'
+      - 'tests/product-cards.browser.mjs'
+      - 'components/demo/Products.jsx'
       - 'app/categories/page.js'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
@@ -47,3 +49,4 @@ jobs:
           node tests/responsive-theme.browser.mjs
           node tests/live-search.browser.mjs
           node tests/mobile-nav.browser.mjs
+          node tests/product-cards.browser.mjs
