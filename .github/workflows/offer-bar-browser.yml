@@ -8,6 +8,8 @@ on:
       - 'tests/offer-bar.browser.mjs'
       - 'tests/cart-drawer.browser.mjs'
       - 'components/demo/Layout.jsx'
+      - 'components/demo/Home.jsx'
+      - 'tests/home-hero.browser.mjs'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
 permissions:
@@ -34,3 +36,4 @@ jobs:
           done
           node tests/offer-bar.browser.mjs
           node tests/cart-drawer.browser.mjs
+          node tests/home-hero.browser.mjs

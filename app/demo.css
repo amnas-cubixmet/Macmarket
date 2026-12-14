@@ -61,3 +61,33 @@
 .mm-drawer-empty .mm-drawer-inner{height:auto}.mm-drawer-head{padding:14px 16px}.mm-drawer-empty-state{padding:22px 16px max(26px,calc(env(safe-area-inset-bottom,0px) + 16px))}
 .mm-drawer-list{padding:0 16px}.mm-drawer-summary{padding:12px 16px max(16px,env(safe-area-inset-bottom,0px))}
 }
+
+/* Compact, image-led homepage hero; no oversized stacked mobile banner. */
+.mm .mm-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:clamp(300px,34vw,440px);border-radius:12px;isolation:isolate}
+.mm .mm-hero>.mm-hero-copy{padding:clamp(24px,4vw,56px);min-width:0;align-self:center}
+.mm-hero-copy .mm-kicker{margin:0 0 12px}
+.mm .mm-hero h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.06;letter-spacing:-.05em;margin:0 0 12px;max-width:14ch;overflow-wrap:break-word}
+.mm .mm-hero-description{font-size:1rem;line-height:1.5;max-width:34ch;margin:0 0 20px;color:#334b40}
+.mm .mm-hero .mm-button{gap:10px;padding:10px 20px;border-radius:6px;min-height:44px}
+.mm .mm-hero>.mm-hero-media{position:relative;padding:0;align-self:stretch;min-width:0;overflow:hidden}
+.mm .mm-hero-media img{object-fit:cover;object-position:46% 52%;max-height:none}
+.mm-home-categories{scroll-margin-top:16px}
+@media(max-width:760px){
+  .mm .mm-main{padding-top:12px}
+  .mm .mm-hero{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);min-height:210px;border-radius:9px}
+  .mm .mm-hero>.mm-hero-copy{padding:16px 12px 16px 16px}
+  .mm-hero-copy .mm-kicker{font-size:.61rem;line-height:1.35;letter-spacing:.08em;margin-bottom:8px}
+  .mm .mm-hero h1{font-size:clamp(1.23rem,5.5vw,1.85rem);line-height:1.08;letter-spacing:-.04em;margin-bottom:8px}
+  .mm .mm-hero-description{font-size:.75rem;line-height:1.4;margin-bottom:12px}
+  .mm .mm-hero .mm-button{font-size:.78rem;gap:6px;padding:8px 10px;max-width:100%;white-space:nowrap}
+  .mm .mm-hero-media img{object-position:44% 50%}
+  .mm .mm-home-categories{margin-top:23px}
+  .mm .mm-section-head{gap:8px;margin-bottom:12px}
+  .mm .mm-section-head h2{font-size:clamp(1.07rem,4.6vw,1.35rem);line-height:1.2}
+  .mm .mm-section-head>a{font-size:.76rem;white-space:nowrap}
+}
+@media(max-width:350px){
+  .mm .mm-hero>.mm-hero-copy{padding:12px 9px 12px 12px}
+  .mm .mm-hero-description{font-size:.72rem}
+  .mm .mm-hero .mm-button{font-size:.73rem;padding-inline:8px}
+}
