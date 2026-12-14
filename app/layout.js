@@ -1,11 +1,5 @@
 import './globals.css';
-import RegisterWorker from './register-worker';
-const publicUrl = process.env.STORE_URL;
-export const metadata = {
-  metadataBase: publicUrl ? new URL(publicUrl) : undefined,
-  title: 'MACMARKET',
-  description: 'Browse products at MACMARKET.',
-};
-export default function Layout({ children }) {
-  return <html lang="en"><body>{children}<RegisterWorker /></body></html>;
-}
+import './demo.css';
+import {DemoProvider} from '../components/demo/StoreProvider';
+export const metadata={title:'MACMARKET | Demo storefront',description:'Demonstration storefront. No actual purchases.',robots:{index:false,follow:false}};
+export default function Layout({children}){return <html lang="en"><body><DemoProvider>{children}</DemoProvider></body></html>}

@@ -1,0 +1,2 @@
+export interface DemoVariant { id: string; label: string; stock: number }
+export interface DemoProduct { id: string; slug: string; name: string; category: string; brand: string; price: number; originalPrice: number; stock: number; summary: string; description: string; specifications: Record<string,string>; images: string[]; variants: DemoVariant[]; featured: boolean; trending: boolean; newArrival: boolean; bestSeller: boolean }
