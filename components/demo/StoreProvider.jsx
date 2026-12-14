@@ -1,12 +1,15 @@
 'use client';
-import {createContext,useContext,useEffect,useState,useCallback} from 'react';
+import {createContext,useContext,useEffect,useState,useCallback,useRef} from 'react';
 import {getProduct,cartTotals} from '../../data/demo-products.mjs';
 const Context=createContext(null);
 const key='macmarket-demo-v1';
 const lineKey=(id,variant)=>id+':'+(variant||'');
 function limit(p,variant){return p.variants.length?(p.variants.find(v=>v.id===variant)?.stock||0):p.stock;}
 export function DemoProvider({children}){
- const [items,setItems]=useState([]),[wishlist,setWishlist]=useState([]),[recent,setRecent]=useState([]),[ready,setReady]=useState(false),[drawer,setDrawer]=useState(false),[coupon,setCoupon]=useState(''),[order,setOrder]=useState(null),[notice,setNotice]=useState('');
+ const [items,setItems]=useState([]),[wishlist,setWishlist]=useState([]),[recent,setRecent]=useState([]),[ready,setReady]=useState(false),[drawer,setDrawer]=useState(false),[coupon,setCoupon]=useState(''),[order,setOrder]=useState(null),[notice,updateNotice]=useState('');
+ const noticeTimer=useRef(null);
+ const setNotice=useCallback(message=>{clearTimeout(noticeTimer.current);updateNotice(message);if(message)noticeTimer.current=setTimeout(()=>{updateNotice('');noticeTimer.current=null;},3500);},[]);
+ useEffect(()=>()=>clearTimeout(noticeTimer.current),[]);
  useEffect(()=>{const timer=setTimeout(()=>{try{const saved=JSON.parse(localStorage.getItem(key)||'{}'); if(Array.isArray(saved.items))setItems(saved.items.filter(l=>l&&getProduct(l.id)&&Number.isInteger(l.qty)&&l.qty>0).map(l=>({...l,qty:Math.min(l.qty,limit(getProduct(l.id),l.variant))})).filter(l=>l.qty>0));if(Array.isArray(saved.wishlist))setWishlist([...new Set(saved.wishlist.filter(id=>getProduct(id)))]);if(Array.isArray(saved.recent))setRecent([...new Set(saved.recent.filter(id=>getProduct(id)))].slice(0,8));}catch{}setReady(true);},0);return()=>clearTimeout(timer);},[]);
  useEffect(()=>{if(ready)try{localStorage.setItem(key,JSON.stringify({items,wishlist,recent}));}catch{}},[items,wishlist,recent,ready]);
  const markViewed=useCallback(id=>setRecent(prev=>[id,...prev.filter(x=>x!==id)].slice(0,8)),[]);

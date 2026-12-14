@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect,useRef} from 'react';
-import {Heart,ShoppingBag,User,House,LayoutGrid,X} from 'lucide-react';
+import {Heart,ShoppingBag,User,House,LayoutGrid,X,Check} from 'lucide-react';
 import {categories,money} from '../../data/demo-products.mjs';
 import {useDemo} from './StoreProvider';
 import {OfferAnnouncement} from './OfferAnnouncement';
@@ -81,4 +81,4 @@ export function CartDrawer(){
     </div>
   </dialog>;
 }
-export function DemoShell({children}){const {notice,setNotice}=useDemo();return <div className="mm"><a className="mm-skip" href="#mm-main">Skip to content</a><Header/><main id="mm-main" className="mm-wrap mm-main">{children}</main><Footer/><MobileNav/><CartDrawer/>{notice&&<div className="mm-toast" role="status">{notice}<button aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={18}/></button></div>}</div>}
+export function DemoShell({children}){const {notice,setNotice}=useDemo();return <div className="mm"><a className="mm-skip" href="#mm-main">Skip to content</a><Header/><main id="mm-main" className="mm-wrap mm-main">{children}</main><Footer/><MobileNav/><CartDrawer/><div className="mm-toast-region" role="status" aria-live="polite" aria-atomic="true">{notice&&<div className="mm-toast"><span className="mm-toast-icon" aria-hidden="true"><Check size={19} strokeWidth={2.5}/></span><div className="mm-toast-copy">{notice.endsWith(' added to your bag.')?<><strong>Added to cart</strong><span>{notice.slice(0,-' added to your bag.'.length)}</span></>:<strong>{notice}</strong>}</div><button type="button" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={18}/></button></div>}</div></div>}
