@@ -1,0 +1,33 @@
+name: Offer bar browser verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'components/demo/OfferAnnouncement.jsx'
+      - 'app/demo.css'
+      - 'tests/offer-bar.browser.mjs'
+      - '.github/workflows/offer-bar-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          npm run start > /tmp/macmarket-server.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://localhost:3000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/offer-bar.browser.mjs
