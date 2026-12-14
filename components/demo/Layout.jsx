@@ -5,9 +5,70 @@ import {Search,Heart,ShoppingBag,User,House,LayoutGrid,X} from 'lucide-react';
 import {categories,money} from '../../data/demo-products.mjs';
 import {useDemo} from './StoreProvider';
 import {OfferAnnouncement} from './OfferAnnouncement';
+import {ProductPhoto} from './Products';
 export function SearchBar(){return <form className="mm-search" action="/search" role="search"><input name="q" aria-label="Search products" placeholder="Search products, brands and more" maxLength={80}/><button aria-label="Submit search"><Search size={20}/></button></form>}
 export function Header(){const {count,wishlist,setDrawer}=useDemo();return <><OfferAnnouncement/><header className="mm-header"><div className="mm-wrap mm-header-main"><Link className="mm-brand" href="/">MACMARKET</Link><SearchBar/><div className="mm-header-icons"><Link aria-label="Account" href="/account"><User size={21}/></Link><Link aria-label={'Wishlist, '+wishlist.length+' items'} href="/wishlist"><Heart size={21}/><small>{wishlist.length}</small></Link><button className="mm-icon" aria-label={'Open shopping bag, '+count+' items'} onClick={()=>setDrawer(true)}><ShoppingBag size={21}/><small>{count}</small></button></div></div><nav className="mm-wrap mm-links" aria-label="Store categories"><Link href="/products">Shop all</Link>{categories.map(c=><Link key={c.slug} href={'/categories/'+c.slug}>{c.name}</Link>)}</nav></header></>}
 export function Footer(){return <footer className="mm-footer"><div className="mm-wrap mm-footer-grid"><div><Link className="mm-brand" href="/">MACMARKET</Link><p>A considered collection of everyday essentials. This is a frontend demonstration only.</p></div><div><strong>Explore</strong><Link href="/products">Shop all</Link><Link href="/categories">Categories</Link><Link href="/wishlist">Wishlist</Link></div><div><strong>Information</strong><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/account">Demo account</Link></div></div></footer>}
 export function MobileNav(){const {count,wishlist}=useDemo();return <nav className="mm-bottom" aria-label="Mobile navigation">{[[House,'Home','/'],[LayoutGrid,'Categories','/categories'],[Search,'Search','/search'],[Heart,'Wishlist ('+wishlist.length+')','/wishlist'],[ShoppingBag,'Cart ('+count+')','/cart']].map(([Icon,label,href])=><Link key={href} href={href}><Icon size={20}/><span>{label}</span></Link>)}</nav>}
-export function CartDrawer(){const {drawer,setDrawer,lines,totals}=useDemo();const ref=useRef(null);useEffect(()=>{const el=ref.current;if(drawer&&!el.open)el.showModal();else if(!drawer&&el.open)el.close();},[drawer]);return <dialog ref={ref} className="mm-drawer" aria-label="Shopping bag" onClose={()=>setDrawer(false)}><div className="mm-row"><h2>Your bag</h2><button className="mm-icon" aria-label="Close bag" onClick={()=>setDrawer(false)}><X/></button></div>{lines.length?lines.map(l=><div className="mm-row mm-line" key={l.id+':'+l.variant}><span>{l.product.name} {l.variant} × {l.qty}</span><strong>{money(l.product.price*l.qty)}</strong></div>):<p>Your bag is empty.</p>}<div className="mm-row"><strong>Subtotal</strong><strong>{money(totals.subtotal)}</strong></div><Link className="mm-button" href="/cart" onClick={()=>setDrawer(false)}>View bag</Link><Link className="mm-button mm-secondary" href="/checkout" onClick={()=>setDrawer(false)}>Checkout</Link></dialog>}
+export function CartDrawer(){
+  const {drawer,setDrawer,lines,totals,count,change,remove}=useDemo();
+  const ref=useRef(null),heading=useRef(null);
+  const empty=lines.length===0;
+  useEffect(()=>{
+    const el=ref.current;
+    if(!el)return;
+    if(drawer&&!el.open){
+      el.showModal();
+      heading.current?.focus({preventScroll:true});
+    }else if(!drawer&&el.open)el.close();
+    if(!drawer)return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    return ()=>{document.body.style.overflow=previous;};
+  },[drawer]);
+  const close=()=>setDrawer(false);
+  return <dialog ref={ref} className={'mm-drawer'+(empty?' mm-drawer-empty':'')} aria-labelledby="mm-drawer-title" onClose={close} onClick={e=>{if(e.target===e.currentTarget)close();}}>
+    <div className="mm-drawer-inner">
+      <div className="mm-drawer-head">
+        <div><h2 ref={heading} tabIndex={-1} id="mm-drawer-title">Your bag</h2><p>{count} {count===1?'item':'items'}</p></div>
+        <button type="button" className="mm-drawer-close" aria-label="Close bag" onClick={close}><X size={22}/></button>
+      </div>
+      {empty?<div className="mm-drawer-empty-state">
+        <div className="mm-drawer-empty-icon"><ShoppingBag size={34} strokeWidth={1.5}/></div>
+        <h3>Your bag is empty</h3>
+        <p>Explore the collection and add something you love.</p>
+        <Link href="/products" className="mm-button" onClick={close}>Continue shopping</Link>
+      </div>:<>
+        <div className="mm-drawer-list">
+          {lines.map(l=>{
+            const variant=l.product.variants.find(v=>v.id===l.variant);
+            const stock=variant?variant.stock:l.product.stock;
+            return <article className="mm-drawer-item" key={l.id+':'+l.variant}>
+              <Link href={'/products/'+l.product.slug} onClick={close} className="mm-drawer-thumb" aria-label={l.product.name}>{l.product.images.length?<ProductPhoto p={l.product}/>:<ShoppingBag size={24} strokeWidth={1.5} aria-hidden="true"/>}</Link>
+              <div className="mm-drawer-item-info">
+                <Link href={'/products/'+l.product.slug} onClick={close} className="mm-drawer-name">{l.product.name}</Link>
+                {variant&&<small>{variant.label}</small>}
+                <strong>{money(l.product.price*l.qty)}</strong>
+                <div className="mm-drawer-item-actions">
+                  <div className="mm-drawer-stepper" aria-label={'Quantity for '+l.product.name}>
+                    <button type="button" aria-label={'Decrease '+l.product.name} disabled={l.qty<=1} onClick={()=>change(l.id,l.variant,-1)}>−</button>
+                    <span>{l.qty}</span>
+                    <button type="button" aria-label={'Increase '+l.product.name} disabled={l.qty>=stock} onClick={()=>change(l.id,l.variant,1)}>+</button>
+                  </div>
+                  <button className="mm-drawer-remove" type="button" aria-label={'Remove '+l.product.name} onClick={()=>remove(l.id,l.variant)}>Remove</button>
+                </div>
+              </div>
+            </article>;
+          })}
+        </div>
+        <div className="mm-drawer-summary">
+          <div className="mm-row"><strong>Subtotal</strong><strong>{money(totals.subtotal)}</strong></div>
+          <p>Delivery and discounts calculated at checkout.</p>
+          <Link className="mm-button" href="/checkout" onClick={close}>Checkout (demo)</Link>
+          <Link className="mm-button mm-secondary" href="/cart" onClick={close}>View bag</Link>
+        </div>
+      </>}
+    </div>
+  </dialog>;
+}
 export function DemoShell({children}){const {notice,setNotice}=useDemo();return <div className="mm"><a className="mm-skip" href="#mm-main">Skip to content</a><Header/><main id="mm-main" className="mm-wrap mm-main">{children}</main><Footer/><MobileNav/><CartDrawer/>{notice&&<div className="mm-toast" role="status">{notice}<button aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={18}/></button></div>}</div>}

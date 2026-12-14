@@ -6,6 +6,8 @@ on:
       - 'components/demo/OfferAnnouncement.jsx'
       - 'app/demo.css'
       - 'tests/offer-bar.browser.mjs'
+      - 'tests/cart-drawer.browser.mjs'
+      - 'components/demo/Layout.jsx'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
 permissions:
@@ -31,3 +33,4 @@ jobs:
             sleep 1
           done
           node tests/offer-bar.browser.mjs
+          node tests/cart-drawer.browser.mjs
