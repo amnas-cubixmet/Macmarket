@@ -31,6 +31,20 @@ for(const engine of [chromium,webkit]){
     const track=page.locator('.mm-announcement-track');
     assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'none');
     assert.equal(await page.locator('.mm-announcement button').count(),0);
+    const reduced=page.locator('.mm-announcement-reduced');
+    await reduced.waitFor({state:'visible'});
+    const first=await reduced.textContent();
+    await page.waitForFunction(initial=>document.querySelector('.mm-announcement-reduced').textContent!==initial,first,{timeout:6500});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await track.waitFor({state:'visible'});
+    assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'mm-offer-ticker');
+    const before=await track.evaluate(e=>getComputedStyle(e).transform);
+    await page.waitForTimeout(700);
+    assert.notEqual(await track.evaluate(e=>getComputedStyle(e).transform),before);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await reduced.waitFor({state:'visible'});
+    const second=await reduced.textContent();
+    await page.waitForFunction(initial=>document.querySelector('.mm-announcement-reduced').textContent!==initial,second,{timeout:6500});
     await page.close();
   }finally{await browser.close();}
 }

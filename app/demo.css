@@ -20,11 +20,13 @@
 @keyframes mm-offer-ticker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @-webkit-keyframes mm-offer-ticker{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(-50%,0,0)}}
 @media(max-width:760px){.mm-announcement{font-size:.75rem}.mm-announcement-group{gap:40px;padding-right:40px}.mm-announcement-group span{min-height:44px}}
+.mm-announcement-reduced{display:none}
 @media(prefers-reduced-motion:reduce){
-.mm-announcement-track{animation:none!important;-webkit-animation:none!important;transform:none}
-.mm-announcement-copy{display:none}
-.mm-announcement-window{overflow-x:auto}
+.mm-announcement-track{display:none;animation:none!important;-webkit-animation:none!important;transform:none}
+.mm-announcement-reduced{display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 10px;text-align:center;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+.mm-announcement-window{overflow:hidden}
 }
+@media(max-width:760px) and (prefers-reduced-motion:reduce){.mm-announcement-reduced{min-height:44px}}
 
 /* The ticker starts automatically and never pauses on hover or touch. */
 
