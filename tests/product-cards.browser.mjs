@@ -19,7 +19,17 @@ for(const engine of [chromium,webkit]){
    const buttonA=await first.locator('.mm-card-actions').boundingBox(),buttonB=await second.locator('.mm-card-actions').boundingBox();
    assert.ok(Math.abs(buttonA.y-buttonB.y)<=1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   const link=second.locator('.mm-card-photo-link');
+   const view=first.locator('.mm-card-view'),cart=first.locator('.mm-card-cart');
+   assert.equal(await view.textContent(),'View');
+   assert.equal(await view.getAttribute('href'),'/products/studio-wireless-headphones');
+   assert.equal(await cart.locator('svg').count(),1);
+   assert.equal((await cart.textContent()).trim(),'');
+   const viewBox=await view.boundingBox(),cartBox=await cart.boundingBox();
+   assert.ok(viewBox.x+viewBox.width<=cartBox.x+1);
+   assert.ok(Math.abs(viewBox.y-cartBox.y)<=1);
+   await cart.click();
+   await page.getByRole('button',{name:'Open shopping bag, 1 items'}).waitFor();
+   const link=second.locator('.mm-card-view');
    await Promise.all([page.waitForURL('**/products/pocket-bluetooth-speaker'),width<=760?link.tap():link.click()]);
    await page.getByRole('heading',{name:'Pocket Bluetooth speaker',level:1,exact:true}).waitFor();
    await page.close();

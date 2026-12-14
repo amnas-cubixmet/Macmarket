@@ -308,3 +308,9 @@
  .mm .mm-mobile-filter-inner input:not([type=checkbox]),.mm .mm-mobile-filter-inner select{font-size:16px}
 }
 @media(max-width:350px){.mm .mm-catalogue-controls{gap:4px}.mm .mm-sort-control select{max-width:113px}.mm .mm-mobile-filter-button{padding:0 6px}}
+
+/* Product card actions: detail link on the left, icon-only cart on the right. */
+.mm .mm-card-actions .mm-card-view{flex:1;min-height:44px;min-width:0;font-weight:600;text-decoration:none}
+.mm .mm-card-actions .mm-card-cart{display:grid;place-items:center;flex:0 0 44px;width:44px;min-height:44px;padding:0;border:1px solid var(--mm-line);border-radius:7px;background:#fff;color:var(--mm-accent);text-decoration:none}
+.mm .mm-card-actions .mm-card-cart:hover{background:var(--mm-accent-soft);text-decoration:none}
+.mm .mm-card-actions .mm-card-cart:disabled{opacity:.45;cursor:not-allowed}

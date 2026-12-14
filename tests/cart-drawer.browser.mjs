@@ -18,7 +18,7 @@ for(const engine of [chromium,webkit]){
       if(width<761)assert.ok(bounds.height<650,'Empty bag should be compact');
       await bag.getByRole('button',{name:'Close bag'}).click();
       await bag.waitFor({state:'hidden'});
-      await page.getByRole('button',{name:'Add to bag',exact:true}).first().click();
+      await page.getByRole('button',{name:/^Add to cart /}).first().click();
       await open.click();
       await bag.waitFor();
       assert.equal(await bag.getByRole('link',{name:'Checkout (demo)'}).count(),1);

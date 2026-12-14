@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
-import {Heart,Eye,ImageOff,X,SlidersHorizontal} from 'lucide-react';
+import {Heart,ShoppingCart,ImageOff,X,SlidersHorizontal} from 'lucide-react';
 import {products,categories,brands,getCategory,money} from '../../data/demo-products.mjs';
 import {useDemo} from './StoreProvider';
 export function Breadcrumbs({items=[]}){return <nav className="mm-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link>{items.map(([label,href])=><span key={label}> / {href?<Link href={href}>{label}</Link>:label}</span>)}</nav>}
@@ -12,7 +12,6 @@ export function ProductPhoto({p,index=0,priority=false}){return p.images[index]?
 export function ProductActions({p}){const {change,toggle,wishlist,ready}=useDemo();const [variant,setVariant]=useState(p.variants[0]?.id||''),[qty,setQty]=useState(1);const stock=p.variants.length?p.variants.find(v=>v.id===variant)?.stock||0:p.stock;return <div className="mm-actions">{p.variants.length>0&&<label>Option<select value={variant} onChange={e=>{setVariant(e.target.value);setQty(1);}}>{p.variants.map(v=><option key={v.id} value={v.id} disabled={!v.stock}>{v.label}</option>)}</select></label>}<p>{stock?'Available in demo catalogue':'Unavailable in demo catalogue'}</p><div className="mm-row"><label>Quantity<select value={qty} onChange={e=>setQty(Number(e.target.value))}>{Array.from({length:Math.max(1,Math.min(stock,12))},(_,i)=><option key={i+1}>{i+1}</option>)}</select></label><button className="mm-button" disabled={!ready||!stock} onClick={()=>change(p.id,variant,qty)}>Add to bag</button><button aria-label="Toggle wishlist" aria-pressed={wishlist.includes(p.id)} disabled={!ready} onClick={()=>toggle(p.id)}><Heart fill={wishlist.includes(p.id)?'currentColor':'none'} size={20}/></button></div>{ready&&stock>0&&<Link className="mm-button mm-secondary" href="/checkout" onClick={()=>change(p.id,variant,qty)}>Buy now (demo)</Link>}</div>}
 export function ProductCard({p}){
   const {toggle,wishlist,change,ready}=useDemo();
-  const ref=useRef(null);
   const href='/products/'+p.slug;
   const discount=p.originalPrice>p.price?Math.round(100*(1-p.price/p.originalPrice)):0;
   const saved=wishlist.includes(p.id);
@@ -30,11 +29,10 @@ export function ProductCard({p}){
       <h3><Link href={href} title={p.name}>{p.name}</Link></h3>
       <div className="mm-price mm-card-price"><strong>{money(p.price)}</strong>{discount>0&&<del>{money(p.originalPrice)}</del>}</div>
       <div className="mm-card-actions">
-        {p.variants.length?<Link className="mm-button" href={href}>Choose option</Link>:<button type="button" className="mm-button" disabled={!ready||!p.stock} onClick={()=>change(p.id,'',1)}>{p.stock?'Add to bag':'Unavailable'}</button>}
-        <button type="button" aria-label={'Quick view '+p.name} onClick={()=>ref.current?.showModal()}><Eye size={18}/></button>
+        <Link className="mm-button mm-card-view" href={href} aria-label={'View details for '+p.name}>View</Link>
+        {p.variants.length?<Link className="mm-card-cart" href={href} aria-label={'Choose options for '+p.name} title="Choose options"><ShoppingCart size={20} aria-hidden="true"/></Link>:<button type="button" className="mm-card-cart" disabled={!ready||!p.stock} aria-label={p.stock?'Add to cart '+p.name:p.name+' unavailable'} title={p.stock?'Add to cart':'Unavailable'} onClick={()=>change(p.id,'',1)}><ShoppingCart size={20} aria-hidden="true"/></button>}
       </div>
     </div>
-    <dialog ref={ref} className="mm-dialog" aria-label={'Quick view: '+p.name}><div className="mm-row"><h2>{p.name}</h2><button aria-label="Close quick view" onClick={()=>ref.current.close()}><X/></button></div><ProductPhoto p={p}/><p>{p.summary}</p><strong>{money(p.price)}</strong><ProductActions p={p}/><Link href={href} onClick={()=>ref.current.close()}>View full details</Link></dialog>
   </article>;
 }
 export function ProductGrid({items}){return <div className="mm-products">{items.map(p=><ProductCard key={p.id} p={p}/>)}</div>}
