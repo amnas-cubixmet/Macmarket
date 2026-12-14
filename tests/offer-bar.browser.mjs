@@ -8,6 +8,8 @@ for(const engine of [chromium,webkit]){
       await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
       const track=page.locator('.mm-announcement-track');
       await track.waitFor();
+      assert.equal(await page.locator('.mm-announcement-toggle svg').count(),0);
+      assert.ok(await page.locator('.mm-announcement-toggle').evaluate(e=>e.getBoundingClientRect().width<=1));
       const before=await track.evaluate(e=>getComputedStyle(e).transform);
       await page.waitForTimeout(700);
       const after=await track.evaluate(e=>getComputedStyle(e).transform);
@@ -16,9 +18,11 @@ for(const engine of [chromium,webkit]){
       assert.ok(geometry.width<=geometry.viewport+1);
       assert.equal(geometry.overflow,'hidden');
       assert.ok(Math.abs(geometry.groups[0]-geometry.groups[1])<1);
-      await page.getByRole('button',{name:'Pause offers'}).click();
+      await page.getByRole('button',{name:'Pause offers'}).focus();
+      await page.keyboard.press('Space');
       assert.equal(await track.evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
-      await page.getByRole('button',{name:'Resume offers'}).click();
+      await page.getByRole('button',{name:'Resume offers'}).focus();
+      await page.keyboard.press('Space');
       assert.equal(await track.evaluate(e=>getComputedStyle(e).animationPlayState),'running');
       await page.close();
     }
@@ -26,7 +30,8 @@ for(const engine of [chromium,webkit]){
     await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
     const track=page.locator('.mm-announcement-track');
     assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'none');
-    await page.getByRole('button',{name:'Resume offers'}).click();
+    await page.getByRole('button',{name:'Resume offers'}).focus();
+      await page.keyboard.press('Space');
     assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'mm-offer-ticker');
     await page.close();
   }finally{await browser.close();}

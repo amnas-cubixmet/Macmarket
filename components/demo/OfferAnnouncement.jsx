@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
-import {Pause,Play} from 'lucide-react';
 import {products,categories} from '../../data/demo-products.mjs';
 
 const offers=categories.flatMap(category=>{
@@ -42,6 +41,6 @@ export function OfferAnnouncement(){
         {offers.length>0&&<div className="mm-announcement-group mm-announcement-copy" aria-hidden="true">{messages.map(message=><span key={message}>{message}</span>)}</div>}
       </div>
     </Link>
-    {offers.length>0&&<button type="button" className="mm-announcement-toggle" aria-label={stopped?'Resume offers':'Pause offers'} onClick={()=>{if(reduced&&!optIn){setOptIn(true);setPaused(false);}else setPaused(v=>!v);}}>{stopped?<Play size={15}/>:<Pause size={15}/>}</button>}
+    {offers.length>0&&<button type="button" className="mm-announcement-toggle" aria-label={stopped?'Resume offers':'Pause offers'} onClick={()=>{if(reduced&&!optIn){setOptIn(true);setPaused(false);}else setPaused(v=>!v);}}>{stopped?'Resume offers':'Pause offers'}</button>}
   </aside>;
 }
