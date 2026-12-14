@@ -9,7 +9,36 @@ import {OfferAnnouncement} from './OfferAnnouncement';
 import {ProductPhoto} from './Products';
 import {SearchBar} from './SearchBar';
 export function Header(){const {count,wishlist,setDrawer}=useDemo();return <><OfferAnnouncement/><header className="mm-header"><div className="mm-wrap mm-header-main"><Link className="mm-brand" href="/">MACMARKET</Link><SearchBar/><div className="mm-header-icons"><Link aria-label="Account" href="/account"><User size={21}/></Link><Link aria-label={'Wishlist, '+wishlist.length+' items'} href="/wishlist"><Heart size={21}/><small>{wishlist.length}</small></Link><button type="button" className="mm-icon mm-header-cart" aria-label={'Open shopping bag, '+count+' items'} onClick={()=>setDrawer(true)}><ShoppingBag size={23} strokeWidth={1.8} aria-hidden="true"/>{count>0&&<span className="mm-header-cart-count" aria-hidden="true">{count>99?'99+':count}</span>}</button></div></div><nav className="mm-wrap mm-links" aria-label="Store categories"><Link href="/products">Shop all</Link>{categories.map(c=><Link key={c.slug} href={'/categories/'+c.slug}>{c.name}</Link>)}</nav></header></>}
-export function Footer(){return <footer className="mm-footer"><div className="mm-wrap mm-footer-grid"><div><Link className="mm-brand" href="/">MACMARKET</Link><p>A considered collection of everyday essentials. This is a frontend demonstration only.</p></div><div><strong>Explore</strong><Link href="/products">Shop all</Link><Link href="/categories">Categories</Link><Link href="/wishlist">Wishlist</Link></div><div><strong>Information</strong><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/account">Demo account</Link></div></div></footer>}
+export function Footer(){
+  return <footer className="mm-footer">
+    <div className="mm-wrap">
+      <div className="mm-footer-grid">
+        <div className="mm-footer-intro">
+          <Link className="mm-brand" href="/">MACMARKET</Link>
+          <p>Discover everyday essentials, technology, fashion and home living in one place.</p>
+          <Link className="mm-footer-shop" href="/products">Explore products</Link>
+        </div>
+        <nav className="mm-footer-links" aria-label="Explore">
+          <h2>Explore</h2>
+          <Link href="/products">All products</Link>
+          <Link href="/categories">Categories</Link>
+          <Link href="/wishlist">Wishlist</Link>
+          <Link href="/cart">Shopping bag</Link>
+        </nav>
+        <nav className="mm-footer-links" aria-label="Information">
+          <h2>Information</h2>
+          <Link href="/about">About us</Link>
+          <Link href="/contact">Contact us</Link>
+          <Link href="/account">My account</Link>
+        </nav>
+      </div>
+      <div className="mm-footer-bottom">
+        <small>© MACMARKET. All rights reserved.</small>
+        <small className="mm-footer-demo">Demo storefront · No real purchases</small>
+      </div>
+    </div>
+  </footer>;
+}
 export function MobileNav(){
   const {count,wishlist}=useDemo();
   const pathname=usePathname();

@@ -380,3 +380,29 @@
 .mm .mm-header-cart-count{position:absolute;top:1px;right:1px;min-width:19px;height:19px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:999px;background:var(--mm-accent);color:#fff;font-size:10px;font-weight:700;line-height:1;box-sizing:border-box;font-variant-numeric:tabular-nums;pointer-events:none}
 .mm .mm-header-icons>.mm-header-cart:hover{background:#dcece3}
 .mm .mm-header-cart:focus-visible{outline-offset:2px}
+
+/* Compact storefront footer, aligned with the shared brand system. */
+.mm .mm-footer{background:#121212;color:#fff;padding:36px 0 22px}
+.mm .mm-footer-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+.mm .mm-footer-grid .mm-footer-intro{display:flex;align-items:flex-start;flex-direction:column;gap:10px;min-width:0}
+.mm .mm-footer .mm-brand{font-size:1.35rem;letter-spacing:-.055em;color:white;margin:0;text-decoration:none}
+.mm .mm-footer-intro p{margin:0;font-size:.85rem;line-height:1.55;color:#bdbdbd;max-width:38ch}
+.mm .mm-footer-shop{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;border-radius:7px;background:var(--mm-accent);color:#fff;font-size:.8rem;font-weight:600;text-decoration:none}
+.mm .mm-footer-links{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.mm .mm-footer-links h2{font-size:.9rem;letter-spacing:0;margin:0 0 5px;color:#fff}
+.mm .mm-footer-links a{display:flex;align-items:center;min-height:36px;padding:4px 0;font-size:.82rem;color:#c7c7c7;text-decoration:none}
+.mm .mm-footer a:hover{color:#fff;text-decoration:none}
+.mm .mm-footer a:focus-visible{outline-color:#a4d9bf;outline-offset:2px}
+.mm .mm-footer-bottom{margin-top:24px;padding-top:15px;border-top:1px solid #ffffff20;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#bdbdbd}
+.mm .mm-footer-bottom small{font-size:.72rem;line-height:1.4}
+.mm .mm-footer-demo{color:#a9cbb8}
+@media(max-width:760px){
+ .mm .mm-footer{padding:24px 0 calc(82px + env(safe-area-inset-bottom,0px))}
+ .mm .mm-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+ .mm .mm-footer-grid .mm-footer-intro{grid-column:1/-1;gap:8px}
+ .mm .mm-footer .mm-brand{font-size:1.14rem}
+ .mm .mm-footer-intro p{font-size:.8rem}
+ .mm .mm-footer-links{gap:0}
+ .mm .mm-footer-links a{min-height:44px;font-size:.8rem}
+ .mm .mm-footer-bottom{margin-top:14px;padding-top:12px;flex-direction:column;gap:4px}
+}
