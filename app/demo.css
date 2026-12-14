@@ -26,6 +26,6 @@
 .mm-announcement-window{overflow-x:auto}
 }
 
-/* Full-width automatic offer rail, without buttons. */
-@media(hover:hover){.mm-announcement-window:hover .mm-announcement-track{animation-play-state:paused;-webkit-animation-play-state:paused}}
-.mm-announcement-window:active .mm-announcement-track{animation-play-state:paused;-webkit-animation-play-state:paused}
+/* The ticker starts automatically and never pauses on hover or touch. */
+
+

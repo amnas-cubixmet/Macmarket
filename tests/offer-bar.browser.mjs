@@ -4,7 +4,7 @@ for(const engine of [chromium,webkit]){
   const browser=await engine.launch();
   try{
     for(const width of [320,375,390,430,1280]){
-      const page=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+      const page=await browser.newPage({viewport:{width,height:844},isMobile:width<761,hasTouch:width<761,reducedMotion:'no-preference'});
       await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
       const track=page.locator('.mm-announcement-track');
       await track.waitFor();
@@ -17,6 +17,11 @@ for(const engine of [chromium,webkit]){
       assert.ok(geometry.width<=geometry.viewport+1);
       assert.equal(geometry.overflow,'hidden');
       assert.ok(Math.abs(geometry.groups[0]-geometry.groups[1])<1);
+      if(width===1280){
+        await page.locator('.mm-announcement-window').hover();
+        assert.equal(await track.evaluate(e=>getComputedStyle(e).animationPlayState),'running');
+      }
+      await page.keyboard.press('Tab');
       await page.locator('.mm-announcement-window').focus();
       assert.equal(await track.evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
       await page.close();
