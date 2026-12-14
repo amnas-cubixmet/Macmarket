@@ -37,7 +37,7 @@ const rows = [
 export const products = rows.map(([slug,name,category,brand,price,originalPrice,summary,spec],i)=>({
   id:slug,slug,name,category,brand,price,originalPrice,stock:i===17?0:12,
   summary,description:summary+' This is a fictional demonstration listing, not available for purchase.',
-  specifications:{Features:spec,Condition:'Demo listing'},images:[],
+  specifications:{Features:spec,Condition:'Demo listing'},images:({"studio-wireless-headphones":["/images/products/studio-wireless-headphones.webp"],"gaming-headset":["/images/products/gaming-headset.webp"],"mechanical-keyboard":["/images/products/mechanical-keyboard.webp"]})[slug]||[],
   variants:slug==='cotton-tee'?['S','M','L','XL'].map(label=>({id:label,label,stock:8})):slug==='casual-sneakers'?['UK 6','UK 7','UK 8','UK 9'].map(label=>({id:label,label,stock:6})):[],
   featured:i%3===0,trending:i%3===1,newArrival:i%3===2,bestSeller:i%4===0
 }));

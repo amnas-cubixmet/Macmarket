@@ -1,0 +1,12 @@
+MACMARKET demonstration photos — representative products only
+
+Reused optimized WebP copies from https://github.com/VijaysinghPuwar/TrustKart/tree/main/frontend/public/images/products. No affiliation or endorsement. Original image credits, licenses and changes (resizing/WebP conversion) below.
+
+studio-wireless-headphones
+| `sony-wh-1000xm6` | [File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg](https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg) | www.digitalpush.net | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | product line | Shows the WH-1000XM3, an earlier generation |
+
+gaming-headset
+| `jabra-evolve2-75` | [File:Plantronics headset.jpg](https://commons.wikimedia.org/wiki/File:Plantronics_headset.jpg) | Petey21 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | representative | Plantronics headset, not Jabra |
+
+mechanical-keyboard
+| `keychron-q1-max` | [File:Keychron-q6-whacky-ozzy (52978547316).jpg](https://commons.wikimedia.org/wiki/File:Keychron-q6-whacky-ozzy_(52978547316).jpg) | Chris Heil | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | product line | Shows the Keychron Q6 (same Q-series aluminium line), with custom keycaps |
