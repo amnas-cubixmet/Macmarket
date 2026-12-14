@@ -17,6 +17,13 @@ for(const engine of [chromium,webkit]){
    }
    await page.goto('http://localhost:3000/categories/electronics');
    assert.equal(await nav.locator('a[aria-current="location"]').getAttribute('href'),'/categories');
+   for(const route of ['/products','/products/studio-wireless-headphones','/products?category=electronics']){
+     await page.goto('http://localhost:3000'+route);
+     const active=nav.locator('a[aria-current="location"]');
+     assert.equal(await active.count(),1);
+     assert.equal(await active.getAttribute('href'),'/categories');
+     assert.equal(await active.evaluate(e=>getComputedStyle(e).color),'rgb(35, 102, 83)');
+   }
    await page.goto('http://localhost:3000/checkout');
    assert.equal(await nav.locator('a[aria-current="location"]').getAttribute('href'),'/cart');
    await page.close();

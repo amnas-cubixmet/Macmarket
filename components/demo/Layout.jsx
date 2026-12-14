@@ -16,7 +16,7 @@ export function MobileNav(){
   const links=[[House,'Home','/'],[LayoutGrid,'Categories','/categories'],[Search,'Search','/search'],[Heart,'Wishlist ('+wishlist.length+')','/wishlist'],[ShoppingBag,'Cart ('+count+')','/cart']];
   return <nav className="mm-bottom" aria-label="Mobile navigation">{links.map(([Icon,label,href])=>{
     const exact=pathname===href;
-    const active=exact||(href!=='/'&&pathname?.startsWith(href+'/'))||(href==='/cart'&&['/checkout','/order-success'].includes(pathname));
+    const active=exact||(href!=='/'&&pathname?.startsWith(href+'/'))||(href==='/cart'&&['/checkout','/order-success'].includes(pathname))||(href==='/categories'&&(pathname==='/products'||pathname?.startsWith('/products/')));
     return <Link key={href} href={href} className={active?'mm-nav-active':undefined} aria-current={active?(exact?'page':'location'):undefined}><span className="mm-bottom-icon"><Icon size={20} strokeWidth={active?2.4:1.8}/></span><span className="mm-bottom-label">{label}</span></Link>;
   })}</nav>;
 }
