@@ -2,7 +2,7 @@
 @media(max-width:1024px){.mm-wrap{width:calc(100% - 40px)}.mm-header-main{gap:12px}.mm-links{gap:15px}.mm-products{grid-template-columns:repeat(3,minmax(0,1fr))}.mm-catalogue .mm-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.mm-wrap{width:calc(100% - 28px)}.mm-header-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;padding:8px 0}.mm-brand{font-size:1rem;gap:5px}.mm-header-icons{gap:0}.mm-header-icons a{display:none}.mm-search{grid-row:2;grid-column:1/-1;max-width:none;width:100%}.mm-links{display:none}.mm-main{padding:18px 0 30px}.mm-hero{grid-template-columns:1fr;min-height:0}.mm-hero>div{padding:24px}.mm-hero img{max-height:260px}.mm-section{margin:30px 0}.mm-categories,.mm-products,.mm-catalogue .mm-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mm-category{padding:13px;min-height:130px}.mm-product-body{padding:10px}.mm-product-top{padding:3px 6px}.mm-kicker{font-size:.65rem}.mm-card-actions{flex-wrap:wrap}.mm-card-actions .mm-button{font-size:.78rem}.mm-catalogue,.mm-detail,.mm-checkout{grid-template-columns:1fr;gap:15px}.mm-footer{padding:25px 0 90px}.mm-footer-grid{grid-template-columns:1fr 1fr;gap:15px}.mm-footer-grid>div:first-child{grid-column:1/-1}.mm-bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--mm-line);padding:7px 0 calc(7px + env(safe-area-inset-bottom));z-index:10}.mm-bottom a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:44px;font-size:.64rem;white-space:nowrap}.mm-toast{bottom:75px}.mm-checkout aside,.mm-form{padding:14px}.mm-form-grid{grid-template-columns:1fr}.mm-promo{padding:20px}.mm h1{font-size:2rem}}
 @media(max-width:350px){.mm-product-body{padding:7px}.mm-card-actions .mm-button{padding:7px 4px}.mm-bottom a{font-size:.59rem}.mm-header-main{gap:2px}}
-@media(prefers-reduced-motion:reduce){.mm *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.mm *:not(.mm-announcement-track){scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 
 
@@ -20,13 +20,13 @@
 @keyframes mm-offer-ticker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @-webkit-keyframes mm-offer-ticker{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(-50%,0,0)}}
 @media(max-width:760px){.mm-announcement{font-size:.75rem}.mm-announcement-group{gap:40px;padding-right:40px}.mm-announcement-group span{min-height:44px}}
-.mm-announcement-reduced{display:none}
+/* Store owner requests continuous ticker in both motion modes.
+   Keep the exception scoped to this strip; other page animations still respect reduced motion.
+   Keyboard focus pauses the ticker, and the link opens the nonmoving product list. */
 @media(prefers-reduced-motion:reduce){
-.mm-announcement-track{display:none;animation:none!important;-webkit-animation:none!important;transform:none}
-.mm-announcement-reduced{display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 10px;text-align:center;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
-.mm-announcement-window{overflow:hidden}
+.mm .mm-announcement-track:not(.mm-announcement-static){-webkit-animation:mm-offer-ticker var(--mm-ticker-duration) linear infinite;animation:mm-offer-ticker var(--mm-ticker-duration) linear infinite}
+.mm .mm-announcement-window:focus-visible .mm-announcement-track{-webkit-animation-play-state:paused;animation-play-state:paused}
 }
-@media(max-width:760px) and (prefers-reduced-motion:reduce){.mm-announcement-reduced{min-height:44px}}
 
 /* The ticker starts automatically and never pauses on hover or touch. */
 

@@ -26,26 +26,24 @@ for(const engine of [chromium,webkit]){
       assert.equal(await track.evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
       await page.close();
     }
-    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
-    await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
-    const track=page.locator('.mm-announcement-track');
-    assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'none');
-    assert.equal(await page.locator('.mm-announcement button').count(),0);
-    const reduced=page.locator('.mm-announcement-reduced');
-    await reduced.waitFor({state:'visible'});
-    const first=await reduced.textContent();
-    await page.waitForFunction(initial=>document.querySelector('.mm-announcement-reduced').textContent!==initial,first,{timeout:6500});
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await track.waitFor({state:'visible'});
-    assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'mm-offer-ticker');
-    const before=await track.evaluate(e=>getComputedStyle(e).transform);
-    await page.waitForTimeout(700);
-    assert.notEqual(await track.evaluate(e=>getComputedStyle(e).transform),before);
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await reduced.waitFor({state:'visible'});
-    const second=await reduced.textContent();
-    await page.waitForFunction(initial=>document.querySelector('.mm-announcement-reduced').textContent!==initial,second,{timeout:6500});
-    await page.close();
+    for(const width of [320,390,430]){
+      const page=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+      await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
+      const track=page.locator('.mm-announcement-track');
+      for(const mode of ['reduce','no-preference','reduce']){
+        await page.emulateMedia({reducedMotion:mode});
+        await track.waitFor({state:'visible'});
+        assert.equal(await track.evaluate(e=>getComputedStyle(e).animationName),'mm-offer-ticker');
+        const before=await track.evaluate(e=>getComputedStyle(e).transform);
+        await page.waitForTimeout(700);
+        assert.notEqual(await track.evaluate(e=>getComputedStyle(e).transform),before,engine.name()+' '+width+' '+mode+' must scroll');
+        assert.equal(await page.locator('.mm-announcement-group').count(),2);
+        assert.equal(await page.locator('.mm-announcement-reduced').count(),0);
+        assert.equal(await page.locator('.mm-announcement button').count(),0);
+        assert.equal(await page.locator('.mm-announcement-window').evaluate(e=>getComputedStyle(e).overflowX),'hidden');
+      }
+      await page.close();
+    }
   }finally{await browser.close();}
 }
 console.log('Offer ticker checks passed in Chromium and WebKit');
