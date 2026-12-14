@@ -12,6 +12,8 @@ on:
       - 'tests/home-hero.browser.mjs'
       - 'tests/category-slider.browser.mjs'
       - 'tests/responsive-theme.browser.mjs'
+      - 'components/demo/SearchBar.jsx'
+      - 'tests/live-search.browser.mjs'
       - 'app/categories/page.js'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
@@ -42,3 +44,4 @@ jobs:
           node tests/home-hero.browser.mjs
           node tests/category-slider.browser.mjs
           node tests/responsive-theme.browser.mjs
+          node tests/live-search.browser.mjs
