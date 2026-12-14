@@ -1,8 +1,9 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
-import {Heart,Eye,ImageOff,X} from 'lucide-react';
+import {Heart,Eye,ImageOff,X,SlidersHorizontal} from 'lucide-react';
 import {products,categories,brands,getCategory,money} from '../../data/demo-products.mjs';
 import {useDemo} from './StoreProvider';
 export function Breadcrumbs({items=[]}){return <nav className="mm-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link>{items.map(([label,href])=><span key={label}> / {href?<Link href={href}>{label}</Link>:label}</span>)}</nav>}
@@ -39,4 +40,56 @@ export function ProductCard({p}){
 export function ProductGrid({items}){return <div className="mm-products">{items.map(p=><ProductCard key={p.id} p={p}/>)}</div>}
 export function ProductGallery({p}){const [index,setIndex]=useState(0);const ref=useRef(null);return p.images.length?<div><button className="mm-image-button" onClick={()=>ref.current.showModal()} aria-label="Zoom product image"><ProductPhoto p={p} index={index} priority/></button><div className="mm-thumbs">{p.images.map((src,i)=><button key={src} aria-pressed={i===index} onClick={()=>setIndex(i)}><ProductPhoto p={p} index={i}/></button>)}</div><dialog className="mm-dialog" ref={ref} aria-label="Product image zoom"><button onClick={()=>ref.current.close()}>Close image</button><ProductPhoto p={p} index={index}/></dialog></div>:<div className="mm-detail-note"><strong>Product photography not yet supplied</strong><p>This listing is sample data only.</p></div>}
 export function ProductDetail({p}){const {markViewed,recent}=useDemo();useEffect(()=>markViewed(p.id),[p.id,markViewed]);const related=products.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4);return <><Breadcrumbs items={[[getCategory(p.category).name,'/categories/'+p.category],[p.name]]}/><div className="mm-detail"><ProductGallery p={p}/><div><p className="mm-kicker">{p.brand}</p><h1>{p.name}</h1><div className="mm-price"><strong>{money(p.price)}</strong><del>{money(p.originalPrice)}</del></div><p>{p.summary}</p>{p.images.length>0&&<p className="mm-muted">Representative demo photo. <a href="/images/products/credits.txt">Photo credits and licenses</a>.</p>}<ProductActions p={p}/><p className="mm-muted">Demo delivery only. No actual goods will be dispatched.</p></div></div><section className="mm-section"><h2>Product details</h2><p>{p.description}</p><dl>{Object.entries(p.specifications).map(([k,v])=><div className="mm-row mm-line" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>{related.length>0&&<section className="mm-section"><h2>Related products</h2><ProductGrid items={related}/></section>}{recent.some(id=>id!==p.id)&&<section className="mm-section"><h2>Recently viewed</h2><ProductGrid items={recent.filter(id=>id!==p.id).map(id=>products.find(x=>x.id===id)).filter(Boolean)}/></section>}</>}
-export function Catalogue({items,query={},category,action='/products',title='Shop all products'}){const [visible,setVisible]=useState(12);return <><Breadcrumbs items={[[title]]}/><div className="mm-section-head"><div><p className="mm-kicker">The catalogue</p><h1>{title}</h1></div><span>{items.length} products</span></div>{category&&<p>{category.description}</p>}<div className="mm-catalogue"><aside><details className="mm-filter" open><summary>Search and filter</summary><form action={action} method="get"><label>Search<input name="q" defaultValue={query.q||''} maxLength={80}/></label>{!category&&<label>Category<select name="category" defaultValue={query.category||''}><option value="">All categories</option>{categories.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}<label>Brand<select name="brand" defaultValue={query.brand||''}><option value="">All brands</option>{brands.map(b=><option key={b}>{b}</option>)}</select></label><label>Minimum price<input name="min" type="number" min="0" defaultValue={query.min||''}/></label><label>Maximum price<input name="max" type="number" min="0" defaultValue={query.max||''}/></label><label>Sort by<select name="sort" defaultValue={query.sort||''}><option value="">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="new">New arrivals</option><option value="best">Best sellers</option></select></label><label className="mm-checkbox"><input name="available" type="checkbox" value="1" defaultChecked={Boolean(query.available)}/> In stock</label><button className="mm-button">Apply filters</button><Link href={action}>Clear filters</Link></form></details></aside><div>{items.length?<><ProductGrid items={items.slice(0,visible)}/>{visible<items.length&&<button className="mm-button mm-load" onClick={()=>setVisible(v=>v+12)}>Load more</button>}</>:<EmptyState title="No matching products" body="Try a different keyword or clear your filters." href={action} action="Clear filters"/>}</div></div></>}
+const sortOptions=[['','Featured'],['low','Price: low to high'],['high','Price: high to low'],['new','New arrivals'],['best','Best sellers']];
+function catalogueUrl(action,query,changes={}){
+  const params=new URLSearchParams();
+  for(const [key,value] of Object.entries({...query,...changes})){
+    if(value&&['q','category','brand','min','max','available','sort'].includes(key))params.set(key,String(value));
+  }
+  const suffix=params.toString();
+  return action+(suffix?'?'+suffix:'');
+}
+function CatalogueFilters({query,category,action,onSubmit}){
+  return <form className="mm-catalogue-filter-form" action={action} method="get" onSubmit={onSubmit}>
+    <label>Search<input name="q" defaultValue={query.q||''} placeholder="Search products" maxLength={80}/></label>
+    {!category&&<label>Category<select name="category" defaultValue={query.category||''}><option value="">All categories</option>{categories.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
+    <label>Brand<select name="brand" defaultValue={query.brand||''}><option value="">All brands</option>{brands.map(b=><option key={b} value={b}>{b}</option>)}</select></label>
+    <fieldset className="mm-filter-price"><legend>Price range (₹)</legend><div><label>Min<input name="min" type="number" min="0" inputMode="numeric" placeholder="0" defaultValue={query.min||''}/></label><label>Max<input name="max" type="number" min="0" inputMode="numeric" placeholder="Any" defaultValue={query.max||''}/></label></div></fieldset>
+    <label className="mm-checkbox"><input name="available" type="checkbox" value="1" defaultChecked={Boolean(query.available)}/> In stock only</label>
+    {query.sort&&<input type="hidden" name="sort" value={query.sort}/>}
+    <div className="mm-filter-actions"><button className="mm-button" type="submit">Apply filters</button><Link href={action} className="mm-filter-clear">Clear all</Link></div>
+  </form>;
+}
+export function Catalogue({items,query={},category,action='/products',title='Shop all products'}){
+  const router=useRouter();
+  const filterRef=useRef(null);
+  const [pagination,setPagination]=useState({key:'',count:12});
+  const queryKey=JSON.stringify(query);
+  const visible=pagination.key===queryKey?pagination.count:12;
+  const filters=[['q',query.q],['category',!category&&query.category?getCategory(query.category)?.name:null],['brand',query.brand],['min',query.min?'Min ₹'+query.min:null],['max',query.max?'Max ₹'+query.max:null],['available',query.available?'In stock':null]].filter(([,label])=>label);
+  const heading=title==='Shop all products'?'All products':title;
+  const closeFilters=()=>filterRef.current?.close();
+  return <section className="mm-catalogue-page">
+    <Breadcrumbs items={[[heading]]}/>
+    <div className="mm-catalogue-heading"><div><h1>{heading}</h1>{category&&<p>{category.description}</p>}</div></div>
+    {!category&&action==='/products'&&<nav className="mm-catalogue-categories" aria-label="Filter by category">
+      <Link href={catalogueUrl(action,query,{category:''})} aria-current={!query.category?'true':undefined}>All</Link>
+      {categories.map(c=><Link key={c.slug} href={catalogueUrl(action,query,{category:c.slug})} aria-current={query.category===c.slug?'true':undefined}>{c.name}</Link>)}
+    </nav>}
+    <div className="mm-catalogue-toolbar">
+      <span className="mm-results-count">{items.length} {items.length===1?'product':'products'}</span>
+      <div className="mm-catalogue-controls">
+        <button type="button" className="mm-mobile-filter-button" onClick={()=>filterRef.current?.showModal()}><SlidersHorizontal size={17}/> Filters{filters.length>0&&<span className="mm-filter-count">{filters.length}</span>}</button>
+        <label className="mm-sort-control"><span className="mm-sort-label">Sort by</span><select aria-label="Sort products" value={query.sort||''} onChange={e=>router.push(catalogueUrl(action,query,{sort:e.target.value}))}>{sortOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+      </div>
+    </div>
+    {filters.length>0&&<div className="mm-active-filters" aria-label="Applied filters">{filters.map(([key,label])=><Link key={key} href={catalogueUrl(action,query,{[key]:''})} aria-label={'Remove filter '+label}>{label}<X size={13}/></Link>)}<Link className="mm-clear-filters" href={action}>Clear all</Link></div>}
+    <div className="mm-catalogue">
+      <aside className="mm-desktop-filters" aria-label="Product filters"><div className="mm-filter"><h2>Filters</h2><CatalogueFilters key={queryKey} query={query} category={category} action={action}/></div></aside>
+      <div className="mm-catalogue-results">{items.length?<><ProductGrid items={items.slice(0,visible)}/><div className="mm-catalogue-pagination"><p>Showing {Math.min(visible,items.length)} of {items.length} products</p>{visible<items.length&&<button type="button" className="mm-button mm-secondary mm-load" onClick={()=>setPagination({key:queryKey,count:visible+12})}>Load more products</button>}</div></>:<EmptyState title="No matching products" body="Try a different keyword or clear your filters." href={action} action="Clear filters"/>}</div>
+    </div>
+    <dialog ref={filterRef} className="mm-mobile-filter-dialog" aria-labelledby="mm-mobile-filter-title" onClick={e=>{if(e.target===e.currentTarget)closeFilters();}}>
+      <div className="mm-mobile-filter-inner"><div className="mm-mobile-filter-head"><h2 id="mm-mobile-filter-title">Filters</h2><button type="button" className="mm-drawer-close" aria-label="Close filters" onClick={closeFilters}><X size={21}/></button></div><CatalogueFilters key={queryKey} query={query} category={category} action={action} onSubmit={closeFilters}/></div>
+    </dialog>
+  </section>;
+}

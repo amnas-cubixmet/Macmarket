@@ -16,6 +16,7 @@ on:
       - 'tests/live-search.browser.mjs'
       - 'tests/mobile-nav.browser.mjs'
       - 'tests/product-cards.browser.mjs'
+      - 'tests/catalogue.browser.mjs'
       - 'components/demo/Products.jsx'
       - 'app/categories/page.js'
       - '.github/workflows/offer-bar-browser.yml'
@@ -50,3 +51,4 @@ jobs:
           node tests/live-search.browser.mjs
           node tests/mobile-nav.browser.mjs
           node tests/product-cards.browser.mjs
+          node tests/catalogue.browser.mjs
