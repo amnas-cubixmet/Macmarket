@@ -8,8 +8,8 @@
 /* Top announcement ticker: CSS transform loop, no browser-specific scrolling APIs. */
 .mm-announcement-window{display:block;flex:1;min-width:0;overflow:hidden;color:inherit}
 .mm-announcement-window:hover{text-decoration:none!important}
-.mm-announcement-track{display:flex;width:max-content;align-items:center;animation:mm-offer-ticker 38s linear infinite;-webkit-animation:mm-offer-ticker 38s linear infinite;will-change:transform}
-.mm-announcement-group{display:flex;flex:none;align-items:center;gap:32px;padding-right:32px;white-space:nowrap}
+.mm-announcement-track{display:flex;width:max-content;align-items:center;animation:mm-offer-ticker 30s linear infinite;-webkit-animation:mm-offer-ticker 30s linear infinite;will-change:transform}
+.mm-announcement-group{display:flex;flex:none;align-items:center;gap:56px;padding-right:56px;white-space:nowrap}
 .mm-announcement-group span{display:inline-flex;align-items:center;gap:12px;min-height:36px}
 .mm-announcement-group span::before{content:"•";color:#9ad6bd}
 .mm-announcement-toggle{flex:0 0 44px;display:grid;place-items:center;width:44px;min-height:36px!important;padding:0;border:0;border-left:1px solid #ffffff24;background:#121212;color:white}
@@ -17,5 +17,8 @@
 @media(hover:hover){.mm-announcement-window:hover .mm-announcement-track{animation-play-state:paused;-webkit-animation-play-state:paused}}
 @keyframes mm-offer-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @-webkit-keyframes mm-offer-ticker{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-50%)}}
-@media(max-width:760px){.mm-announcement{font-size:.72rem}.mm-announcement-group{gap:24px;padding-right:24px}.mm-announcement-track{animation-duration:32s;-webkit-animation-duration:32s}.mm-announcement-toggle{min-height:44px!important}.mm-announcement-group span{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.mm-announcement-track{animation:none!important;-webkit-animation:none!important;transform:none!important}.mm-announcement-copy,.mm-announcement-toggle{display:none}.mm-announcement-window{overflow-x:auto;scrollbar-width:thin}}
+@media(max-width:760px){.mm-announcement{font-size:.72rem}.mm-announcement-group{gap:40px;padding-right:40px}.mm-announcement-track{animation-duration:24s;-webkit-animation-duration:24s}.mm-announcement-toggle{min-height:44px!important}.mm-announcement-group span{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.mm-announcement-track{animation:none!important;-webkit-animation:none!important;transform:none!important}.mm-announcement-copy,.mm-announcement-toggle{display:none}.mm-announcement-window{overflow-x:auto;scrollbar-width:none}}
+
+/* Keep the offer ticker scrollbar invisible while retaining accessible manual scrolling. */
+.mm-announcement-window,.mm-announcement-track{scrollbar-width:none;-ms-overflow-style:none}.mm-announcement-window::-webkit-scrollbar,.mm-announcement-track::-webkit-scrollbar{display:none;width:0;height:0}.mm-announcement-group{flex-shrink:0}.mm-announcement-track{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0)}
