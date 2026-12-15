@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
-import {Heart,ShoppingCart,ImageOff,X,SlidersHorizontal} from 'lucide-react';
+import {Heart,ShoppingCart,ImageOff,X,SlidersHorizontal,Building2} from 'lucide-react';
 import {products,categories,brands,getCategory,money} from '../../data/demo-products.mjs';
 import {useDemo} from './StoreProvider';
 export function Breadcrumbs({items=[]}){return <nav className="mm-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link>{items.map(([label,href])=><span key={label}> / {href?<Link href={href}>{label}</Link>:label}</span>)}</nav>}
@@ -50,13 +50,20 @@ function catalogueUrl(action,query,changes={}){
 function CatalogueFilters({query,category,action,onSubmit}){
   return <form className="mm-catalogue-filter-form" action={action} method="get" onSubmit={onSubmit}>
     <label>Search<input name="q" defaultValue={query.q||''} placeholder="Search products" maxLength={80}/></label>
-    {!category&&<label>Category<select name="category" defaultValue={query.category||''}><option value="">All categories</option>{categories.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
+    {!category&&<label>Category<select name="category" defaultValue={query.category||''}><option value="">All categories</option>{action==='/products'&&<option value="hospitality">Hospitality</option>}{categories.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
     <label>Brand<select name="brand" defaultValue={query.brand||''}><option value="">All brands</option>{brands.map(b=><option key={b} value={b}>{b}</option>)}</select></label>
     <fieldset className="mm-filter-price"><legend>Price range (₹)</legend><div><label>Min<input name="min" type="number" min="0" inputMode="numeric" placeholder="0" defaultValue={query.min||''}/></label><label>Max<input name="max" type="number" min="0" inputMode="numeric" placeholder="Any" defaultValue={query.max||''}/></label></div></fieldset>
     <label className="mm-checkbox"><input name="available" type="checkbox" value="1" defaultChecked={Boolean(query.available)}/> In stock only</label>
     {query.sort&&<input type="hidden" name="sort" value={query.sort}/>}
     <div className="mm-filter-actions"><button className="mm-button" type="submit">Apply filters</button><Link href={action} className="mm-filter-clear">Clear all</Link></div>
   </form>;
+}
+export function CatalogueCategoryNav({query={}}){
+  return <nav className="mm-catalogue-categories" aria-label="Filter by category">
+    <Link href={catalogueUrl('/products',query,{category:''})} aria-current={!query.category?'true':undefined}>All</Link>
+    <Link className="mm-hospitality-category" href="/products?category=hospitality" aria-current={query.category==='hospitality'?'true':undefined}><Building2 size={16} aria-hidden="true"/> Hospitality</Link>
+    {categories.map(c=><Link key={c.slug} href={catalogueUrl('/products',query,{category:c.slug})} aria-current={query.category===c.slug?'true':undefined}>{c.name}</Link>)}
+  </nav>;
 }
 export function Catalogue({items,query={},category,action='/products',title='Shop all products'}){
   const router=useRouter();
@@ -70,10 +77,7 @@ export function Catalogue({items,query={},category,action='/products',title='Sho
   return <section className="mm-catalogue-page">
     <Breadcrumbs items={[[heading]]}/>
     <div className="mm-catalogue-heading"><div><h1>{heading}</h1>{category&&<p>{category.description}</p>}</div></div>
-    {!category&&action==='/products'&&<nav className="mm-catalogue-categories" aria-label="Filter by category">
-      <Link href={catalogueUrl(action,query,{category:''})} aria-current={!query.category?'true':undefined}>All</Link>
-      {categories.map(c=><Link key={c.slug} href={catalogueUrl(action,query,{category:c.slug})} aria-current={query.category===c.slug?'true':undefined}>{c.name}</Link>)}
-    </nav>}
+    {!category&&action==='/products'&&<CatalogueCategoryNav query={query}/>}
     <div className="mm-catalogue-toolbar">
       <span className="mm-results-count">{items.length} {items.length===1?'product':'products'}</span>
       <div className="mm-catalogue-controls">

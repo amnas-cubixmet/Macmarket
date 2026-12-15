@@ -25,6 +25,8 @@ on:
       - 'components/demo/StoreProvider.jsx'
       - 'components/demo/Products.jsx'
       - 'app/categories/page.js'
+      - 'app/products/page.js'
+      - 'components/demo/Hospitality.jsx'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
 permissions:

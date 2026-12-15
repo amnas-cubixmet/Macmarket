@@ -25,6 +25,21 @@ for(const engine of [chromium,webkit]){
    await Promise.all([page.waitForURL(url=>url.searchParams.get('sort')==='low'),page.getByRole('combobox',{name:'Sort products'}).selectOption('low')]);
    await page.locator('.mm-catalogue-results .mm-product').first().getByRole('heading',{name:'Pocket Bluetooth speaker'}).waitFor();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.goto('http://localhost:3000/products',{waitUntil:'networkidle'});
+   const categoryNav=page.getByRole('navigation',{name:'Filter by category'});
+   await Promise.all([page.waitForURL(url=>url.pathname==='/products'&&url.searchParams.get('category')==='hospitality'),categoryNav.getByRole('link',{name:'Hospitality',exact:true}).click()]);
+   await page.getByRole('heading',{name:'Hotels & resorts',exact:true}).waitFor();
+   assert.equal(await categoryNav.getByRole('link',{name:'Hospitality',exact:true}).getAttribute('aria-current'),'true');
+   assert.equal(await page.locator('.mm-stay-card').count(),3);
+   assert.equal(await page.locator('.mm-catalogue-results .mm-product').count(),0);
+   assert.equal(await page.getByRole('link',{name:'Add property'}).getAttribute('href'),'/hospitality/manage');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await Promise.all([page.waitForURL(url=>url.pathname==='/hospitality/hill-retreat-demo'),page.locator('.mm-stay-card').first().getByRole('link',{name:'View property'}).click()]);
+   await page.getByRole('heading',{name:'Hill Retreat — Demo resort',exact:true}).waitFor();
+   await page.goBack();
+   await page.getByRole('heading',{name:'Hotels & resorts',exact:true}).waitFor();
+   await Promise.all([page.waitForURL(url=>url.pathname==='/products'&&!url.searchParams.get('category')),categoryNav.getByRole('link',{name:'All',exact:true}).click()]);
+   await page.locator('.mm-catalogue-results .mm-product').first().waitFor();
    await page.close();
   }
  }finally{await browser.close();}
