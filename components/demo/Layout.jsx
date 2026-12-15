@@ -8,7 +8,7 @@ import {useDemo} from './StoreProvider';
 import {OfferAnnouncement} from './OfferAnnouncement';
 import {ProductPhoto} from './Products';
 import {SearchBar} from './SearchBar';
-export function Header(){const {count,wishlist,setDrawer}=useDemo();return <><OfferAnnouncement/><header className="mm-header"><div className="mm-wrap mm-header-main"><Link className="mm-brand" href="/">MACMARKET</Link><SearchBar/><div className="mm-header-icons"><Link aria-label="Account" href="/account"><User size={21}/></Link><Link aria-label={'Wishlist, '+wishlist.length+' items'} href="/wishlist"><Heart size={21}/><small>{wishlist.length}</small></Link><button type="button" className="mm-icon mm-header-cart" aria-label={'Open shopping bag, '+count+' items'} onClick={()=>setDrawer(true)}><ShoppingBag size={23} strokeWidth={1.8} aria-hidden="true"/>{count>0&&<span className="mm-header-cart-count" aria-hidden="true">{count>99?'99+':count}</span>}</button></div></div><nav className="mm-wrap mm-links" aria-label="Store categories"><Link href="/products">Shop all</Link>{categories.map(c=><Link key={c.slug} href={'/categories/'+c.slug}>{c.name}</Link>)}</nav></header></>}
+export function Header(){const {count,wishlist,setDrawer}=useDemo();return <><OfferAnnouncement/><header className="mm-header"><div className="mm-wrap mm-header-main"><Link className="mm-brand" href="/">MACMARKET</Link><SearchBar/><div className="mm-header-icons"><Link aria-label="Account" href="/account"><User size={21}/></Link><Link aria-label={'Wishlist, '+wishlist.length+' items'} href="/wishlist"><Heart size={21}/><small>{wishlist.length}</small></Link><button type="button" className="mm-icon mm-header-cart" aria-label={'Open shopping bag, '+count+' items'} onClick={()=>setDrawer(true)}><ShoppingBag size={23} strokeWidth={1.8} aria-hidden="true"/>{count>0&&<span className="mm-header-cart-count" aria-hidden="true">{count>99?'99+':count}</span>}</button></div></div><nav className="mm-wrap mm-links" aria-label="Store categories"><Link href="/products">Shop all</Link><Link href="/hospitality">Hospitality</Link>{categories.map(c=><Link key={c.slug} href={'/categories/'+c.slug}>{c.name}</Link>)}</nav></header></>}
 export function Footer(){
   return <footer className="mm-footer">
     <div className="mm-wrap">
@@ -21,7 +21,7 @@ export function Footer(){
         <nav className="mm-footer-links" aria-label="Explore">
           <h2>Explore</h2>
           <Link href="/products">All products</Link>
-          <Link href="/categories">Categories</Link>
+          <Link href="/categories">Categories</Link><Link href="/hospitality">Hotels & resorts</Link><Link href="/hospitality/manage">List a property</Link>
           <Link href="/wishlist">Wishlist</Link>
           <Link href="/cart">Shopping bag</Link>
         </nav>
@@ -45,7 +45,7 @@ export function MobileNav(){
   const links=[[House,'Home','/'],[LayoutGrid,'Products','/products'],[Heart,'Wishlist ('+wishlist.length+')','/wishlist'],[ShoppingBag,'Cart ('+count+')','/cart']];
   return <nav className="mm-bottom" aria-label="Mobile navigation">{links.map(([Icon,label,href])=>{
     const exact=pathname===href;
-    const active=exact||(href!=='/'&&pathname?.startsWith(href+'/'))||(href==='/cart'&&['/checkout','/order-success'].includes(pathname))||(href==='/products'&&(pathname==='/categories'||pathname?.startsWith('/categories/')||pathname==='/search'||pathname?.startsWith('/search/')));
+    const active=exact||(href!=='/'&&pathname?.startsWith(href+'/'))||(href==='/cart'&&['/checkout','/order-success'].includes(pathname))||(href==='/products'&&(pathname==='/categories'||pathname?.startsWith('/categories/')||pathname==='/search'||pathname?.startsWith('/search/')||pathname==='/hospitality'||pathname?.startsWith('/hospitality/')));
     return <Link key={href} href={href} className={active?'mm-nav-active':undefined} aria-current={active?(exact?'page':'location'):undefined}><span className="mm-bottom-icon"><Icon size={20} strokeWidth={active?2.4:1.8}/></span><span className="mm-bottom-label">{label}</span></Link>;
   })}</nav>;
 }

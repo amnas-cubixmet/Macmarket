@@ -7,9 +7,9 @@ for(const engine of [chromium,webkit]){
    const page=await browser.newPage({viewport:{width,height:844},isMobile:width<=760,hasTouch:width<=760});
    await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
    const slider=page.locator('.mm-category-slider');
-   assert.equal(await slider.locator('.mm-category-tile').count(),6);
-   assert.equal(await slider.locator('.mm-category-icon svg').count(),6);
-   assert.equal(await slider.locator('.mm-category-title').count(),6);
+   assert.equal(await slider.locator('.mm-category-tile').count(),7);
+   assert.equal(await slider.locator('.mm-category-icon svg').count(),7);
+   assert.equal(await slider.locator('.mm-category-title').count(),7);
    assert.equal(await slider.locator('p,h3').count(),0);
    const geometry=await slider.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,overflow:getComputedStyle(e).overflowX,bar:getComputedStyle(e).scrollbarWidth}));
    if(width<=760&&width<560){
@@ -22,7 +22,7 @@ for(const engine of [chromium,webkit]){
    await Promise.all([page.waitForURL('**/categories/personal-accessories'),slider.getByRole('link',{name:'Personal Accessories',exact:true}).click()]);
    assert.ok(page.url().endsWith('/categories/personal-accessories'));
    await page.goto('http://localhost:3000/categories');
-   assert.equal(await page.locator('.mm-category-directory .mm-category-tile').count(),6);
+   assert.equal(await page.locator('.mm-category-directory .mm-category-tile').count(),7);
    await page.close();
   }
  }finally{await browser.close();}
