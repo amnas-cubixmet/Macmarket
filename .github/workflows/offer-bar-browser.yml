@@ -27,6 +27,8 @@ on:
       - 'app/categories/page.js'
       - 'app/products/page.js'
       - 'components/demo/Hospitality.jsx'
+      - 'data/demo-stays.mjs'
+      - 'tests/hospitality-filters.browser.mjs'
       - '.github/workflows/offer-bar-browser.yml'
   workflow_dispatch:
 permissions:
@@ -51,6 +53,7 @@ jobs:
             if curl --fail --silent http://localhost:3000/ > /dev/null; then break; fi
             sleep 1
           done
+          node tests/hospitality-filters.browser.mjs
           node tests/footer.browser.mjs
           node tests/header-cart.browser.mjs
           node tests/checkout.browser.mjs
